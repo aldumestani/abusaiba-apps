@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>عرض تطبيقات أبوصيبع — وضع المعلّم</title>
+<link rel="icon" href="../coder.png">
+<style>
+@font-face{font-family:Cairo;font-weight:400;src:url(../cairo-arabic-400-normal.woff2)}
+@font-face{font-family:Cairo;font-weight:700;src:url(../cairo-arabic-700-normal.woff2)}
+@font-face{font-family:Cairo;font-weight:900;src:url(../cairo-arabic-900-normal.woff2)}
+:root{--ink:#1d2340;--navy:#24308f;--blue:#3f51e0;--ok:#16a34a;--okbg:#e9fbef;--bad:#b91c1c;--bg:#f2f4ff;--line:#dfe3fb;--muted:#5a6185;--code:#151a33}
+*{box-sizing:border-box}
+body{margin:0;font-family:Cairo,system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:16px}
+button,select{font:inherit;cursor:pointer}
+.ltr,code,pre{direction:ltr;unicode-bidi:isolate}
+code{font-family:Consolas,'Courier New',monospace;background:#eef0ff;color:#2b2fa8;padding:0 5px;border-radius:5px;font-size:.92em}
+.en{font-weight:700;color:#2b2fa8;direction:ltr;unicode-bidi:isolate}
+header{background:linear-gradient(135deg,var(--navy),var(--blue));color:#fff;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+header h1{font-size:18px;margin:0}header h1 small{display:block;font-weight:400;font-size:12.5px;opacity:.85}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-inline-start:auto}
+.tabs button{border:0;border-radius:12px;padding:6px 12px;background:#ffffff1f;color:#fff;font-weight:700;display:flex;align-items:center;gap:6px}
+.tabs button img{width:24px;height:24px;border-radius:6px}
+.tabs button.on{background:#fff;color:var(--navy)}
+.tog{display:flex;align-items:center;gap:6px;font-size:14px;background:#ffffff1f;border-radius:12px;padding:6px 12px;cursor:pointer}
+.wrap{display:grid;grid-template-columns:290px 1fr;gap:16px;max-width:1300px;margin:0 auto;padding:16px}
+@media (max-width:860px){.wrap{grid-template-columns:1fr}.side{max-height:45vh}}
+.side{background:#fff;border:2px solid var(--line);border-radius:16px;padding:10px;align-self:start;position:sticky;top:76px;max-height:calc(100vh - 92px);overflow:auto}
+.side .open{display:block;text-align:center;background:var(--navy);color:#fff;text-decoration:none;border-radius:10px;padding:6px;font-weight:700;margin-bottom:8px}
+.side select{width:100%;padding:6px;border-radius:10px;border:2px solid var(--line);margin-bottom:6px}
+.grp{font-weight:900;font-size:14.5px;margin:10px 4px 4px;display:flex;gap:6px;align-items:center}
+.grp i{font-style:normal;width:10px;height:10px;border-radius:50%;flex:none}
+.it{display:flex;justify-content:space-between;gap:6px;width:100%;text-align:right;border:0;background:none;border-radius:10px;padding:5px 10px;font-size:14px;color:var(--ink)}
+.it:hover{background:#f1f3ff}.it.on{background:#e3e7ff;font-weight:700}
+.it small{color:#8a90b5;flex:none}
+.main{min-width:0}
+.lhead{background:#fff;border:2px solid var(--line);border-radius:16px;padding:12px 16px;margin-bottom:12px}
+.lhead h2{margin:0;font-size:21px}.lhead p{margin:4px 0 0;color:var(--muted)}
+.pill{display:inline-block;font-size:12px;font-weight:700;border-radius:20px;padding:1px 10px;background:#eef0ff;color:var(--navy);margin-inline-start:6px;vertical-align:middle}
+.lnav{display:flex;gap:8px;margin-top:10px}.lnav button{border:0;border-radius:10px;padding:5px 14px;background:#e6e9ff;color:var(--navy);font-weight:700}.lnav button:disabled{opacity:.4}
+.card{background:#fff;border:2px solid var(--line);border-radius:16px;padding:12px 16px;margin-bottom:10px;position:relative}
+.card .no{position:absolute;top:10px;left:12px;font-size:12px;font-weight:700;color:#9aa0c4}
+.kind{display:inline-block;font-size:12px;font-weight:700;border-radius:20px;padding:1px 10px;background:#fff3d6;color:#a35c00;margin-bottom:4px}
+.lead{color:var(--muted);line-height:1.8;margin:2px 0}
+.q{font-weight:700;line-height:1.8;margin:4px 0}
+.opts{display:grid;gap:5px;margin-top:6px}
+.opt{border:2px solid var(--line);border-radius:10px;padding:5px 12px;line-height:1.7}
+.opt.ok{border-color:var(--ok);background:var(--okbg);font-weight:700}.opt.ok::before{content:'✔ ';color:var(--ok)}
+.opt.x{color:#6b7090}
+.ans{background:var(--okbg);border-inline-start:4px solid var(--ok);border-radius:8px;padding:5px 12px;margin-top:6px;line-height:1.8}
+.ans b.h{color:var(--ok)}
+.why{background:#eef6ff;border-radius:8px;padding:4px 12px;margin-top:6px;font-size:14.5px;line-height:1.8}
+.why.bad{background:#fff1f1}
+.blank{display:inline-block;min-width:40px;border-bottom:2px solid var(--ok);color:var(--ok);font-weight:900;padding:0 4px}
+.toks{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;font-size:14px;color:var(--muted)}.toks span{border:1px dashed #c7cdf7;border-radius:8px;padding:0 8px}
+.toks span.ok{border:1px solid var(--ok);color:var(--ok);font-weight:700}
+ol.lines{margin:6px 0;padding-inline-start:24px;line-height:1.9}
+pre{background:var(--code);color:#e6e8ff;border-radius:12px;padding:10px 14px;font-family:Consolas,'Courier New',monospace;font-size:14px;line-height:1.6;overflow:auto;text-align:left;margin:6px 0;white-space:pre-wrap;word-break:break-word}
+.bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:6px}
+.bin{border:2px solid var(--line);border-radius:12px;padding:6px 10px}.bin h4{margin:0 0 4px;font-size:15px}
+.bin div{font-size:14.5px;line-height:1.7}.bin small{display:block;color:var(--muted);font-size:12.5px;margin-inline-start:18px}
+.pairs{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px;margin-top:6px}.pairs div{border:2px solid var(--line);border-radius:10px;padding:4px 10px;text-align:center}
+.panel{display:flex;gap:8px;margin:4px 0;line-height:1.8}.panel b{flex:none;min-width:70px;color:var(--navy)}
+.grid{display:inline-grid;gap:3px;direction:ltr;margin:6px 0}.grid span{width:34px;height:34px;border-radius:6px;background:#eef0ff;display:grid;place-items:center;font-size:18px}
+.grid span.w{background:#94a3b8}.grid span.p{background:#dcfce7}
+.prog{direction:ltr;display:inline-flex;gap:4px;flex-wrap:wrap;font-size:20px}
+.chatstep{border:2px solid var(--line);border-radius:12px;padding:6px 10px;margin-top:6px}
+.them{background:#f1f3ff;border-radius:10px;padding:4px 10px;margin-bottom:4px}
+.spot{background:#fee2e2;border-radius:5px;padding:0 3px;color:#991b1b;font-weight:700}
+.chk{list-style:none;padding:0;margin:6px 0}.chk li{line-height:1.8}.chk li::before{content:'☑ ';color:var(--ok)}
+.pv{border:2px solid var(--line);border-radius:12px;width:100%;height:280px;background:#fff;margin-top:6px}
+.learn{line-height:1.9}.learn .tree{background:#fffdf5;border:2px dashed #f2c76b;border-radius:12px;padding:8px 14px;font-family:Consolas,monospace;direction:ltr;text-align:left;white-space:pre;overflow:auto}
+.learn .tip{background:#eef6ff;border-radius:8px;padding:6px 12px}.learn .warn{background:#fff1f1;border-radius:8px;padding:6px 12px}
+.learn pre .t{color:#7dd3fc}.learn pre .a{color:#fbbf24}.learn pre .v{color:#86efac}
+.empty{text-align:center;color:var(--muted);padding:40px}
+/* إخفاء الإجابات عند العرض على الطلبة */
+body.hide .ans,body.hide .why,body.hide .solution{display:none}
+body.hide .opt.ok{border-color:var(--line);background:none;font-weight:400}body.hide .opt.x{color:inherit}body.hide .opt.ok::before{content:''}
+body.hide .blank{color:transparent}body.hide .toks span.ok{border:1px dashed #c7cdf7;color:var(--muted);font-weight:400}
+body.hide .spot{background:none;color:inherit;font-weight:400}body.hide .grid span.p{background:#eef0ff}
+footer{text-align:center;color:#7a80a8;font-size:13px;padding:16px}
+</style>
+</head>
+<body>
+<header>
+  <h1>عرض تطبيقات أبوصيبع<small>وضع المعلّم: كل المراحل والأسئلة مع الإجابات الصحيحة</small></h1>
+  <nav class="tabs" id="tabs"></nav>
+  <label class="tog"><input type="checkbox" id="showAns" checked> إظهار الإجابات</label>
+</header>
+<div class="wrap"><aside class="side" id="side"></aside><main class="main" id="main"><div class="empty">جارٍ التحميل…</div></main></div>
+<footer>فكرة وتطوير: أ. جهاد الدمستاني · <span class="ltr">@jehadmstani</span></footer>
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+// تنسيق نصوص التطبيقات: **عريض** و`كود` و[[English]]
+const md = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`(.+?)`/g, '<code>$1</code>').replace(/\[\[(.+?)\]\]/g, '<span class="en">$1</span>').replace(/\n/g, '<br>');
+const fetchText = async u => { const r = await fetch(u, { cache: 'no-cache' }); if (!r.ok) throw new Error(u + ' ' + r.status); return r.text(); };
+const fetchJSON = async u => { try { const r = await fetch(u, { cache: 'no-cache' }); return r.ok ? await r.json() : null; } catch (e) { return null; } };
+
+// ===== تحميل محتوى كل تطبيق من ملفاته المنشورة نفسها (فيظهر أي تعديل تلقائيًا) =====
+async function loadStagesApp(dir, n) {
+  const w = {}; w.window = w;
+  new Function('window', await fetchText(`../${dir}/js/content.js`))(w);
+  for (let i = 1; i <= n; i++) new Function('window', 'STAGES', await fetchText(`../${dir}/js/content-${i}.js`))(w, w.STAGES);
+  const custom = await fetchJSON(`../${dir}/custom.json`);
+  w.STAGES.forEach(st => st.items.forEach((it, i) => { const k = st.id + '-' + (i + 1); if (custom && custom.lessons && custom.lessons[k]) { it.cards = custom.lessons[k]; it.edited = true; } }));
+  return w.STAGES;
+}
+async function loadArabic() {
+  const w = {}; w.window = w;
+  for (const f of ['plan.js', 'content.js']) new Function('window', await fetchText(`../arabic/js/${f}`))(w);
+  const custom = await fetchJSON('../arabic/custom.json') || {};
+  const plan = custom.plan || w.PLAN, content = custom.content || {};
+  const itemsOf = id => content[id] !== undefined ? content[id] : (w.CONTENT[id] || []);
+  return plan.grades.map(g => ({ g: g.g, book: g.book, units: g.units.map(u => ({ title: u.title, lessons: u.lessons.map(l => ({ ...l, items: itemsOf(l.id) })) })) }));
+}
+async function loadCoderWeb() {
+  const html = await fetchText('../coder-web/index.html');
+  const a = html.indexOf("'use strict';"), b = html.indexOf('// ===== الحالة =====');
+  return new Function(html.slice(a, b) + '\nreturn { L, renderPreview };')();
+}
+
+// ===== أدوات العرض =====
+const card = (n, kind, body) => `<div class="card"><span class="no">${n}</span><span class="kind">${kind}</span>${body}</div>`;
+// ترتيب ثابت مخلوط للخيارات (التطبيقات تخلطها أيضًا) حتى لا تكون الصحيحة أولًا دائمًا
+const hash = s => [...String(s)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7);
+const opts = (list, a, fmt = md) => `<div class="opts">${list.map((o, k) => [o, k]).sort((x, y) => hash(x[0] + list.length) - hash(y[0] + list.length)).map(([o, k]) => `<div class="opt ${k === a ? 'ok' : 'x'}">${fmt(o)}</div>`).join('')}</div>`;
+const fillSrc = (src, ans, code) => { const s = code ? esc(src) : md(src); return s.replace(/\{\{(\d+)\}\}/g, (m, i) => `<span class="blank">${esc(ans[+i] ?? '')}</span>`); };
+const toks = (all, ans) => all && all.length ? `<div class="toks">القطع: ${all.map(t => `<span class="${ans.includes(t) ? 'ok' : ''}">${esc(t)}</span>`).join('')}</div>` : '';
+const head = c => (c.lead ? `<p class="lead">${md(c.lead)}</p>` : '') + (c.q ? `<p class="q">${md(c.q)}</p>` : '');
+
+// أقصر طريق للروبوت يجمع كل النجوم (BFS)
+function robotPath(grid) {
+  const H = grid.length, W = grid[0].length, stars = []; let s, g;
+  grid.forEach((r, y) => [...r].forEach((ch, x) => { if (ch === 'S') s = [y, x]; if (ch === 'G') g = [y, x]; if (ch === '*') stars.push(y * W + x); }));
+  const full = (1 << stars.length) - 1, D = [['up', -1, 0, '⬆️'], ['down', 1, 0, '⬇️'], ['left', 0, -1, '⬅️'], ['right', 0, 1, '➡️']];
+  const key = (y, x, m) => (y * W + x) * 64 + m, prev = new Map([[key(s[0], s[1], 0), null]]), q = [[s[0], s[1], 0]];
+  while (q.length) {
+    const [y, x, m] = q.shift();
+    if (y === g[0] && x === g[1] && m === full) { const out = []; let k = key(y, x, m); while (prev.get(k)) { const p = prev.get(k); out.unshift(p.d); k = p.k; } return out; }
+    for (const [, dy, dx, ic] of D) {
+      const ny = y + dy, nx = x + dx; if (ny < 0 || nx < 0 || ny >= H || nx >= W || grid[ny][nx] === '#') continue;
+      const si = stars.indexOf(ny * W + nx), nm = si >= 0 ? m | (1 << si) : m, k = key(ny, nx, nm);
+      if (!prev.has(k)) { prev.set(k, { k: key(y, x, m), d: ic, y: ny, x: nx }); q.push([ny, nx, nm]); }
+    }
+  }
+  return null;
+}
+function gridHTML(grid, path) {
+  const on = new Set(); if (path) { let [y, x] = (() => { for (let yy = 0; yy < grid.length; yy++) { const xx = grid[yy].indexOf('S'); if (xx >= 0) return [yy, xx]; } })(); for (const d of path) { if (d === '⬆️') y--; if (d === '⬇️') y++; if (d === '⬅️') x--; if (d === '➡️') x++; on.add(y + ',' + x); } }
+  const ic = { S: '🤖', G: '🏁', '#': '🧱', '*': '⭐', '.': '' };
+  return `<div class="grid" style="grid-template-columns:repeat(${grid[0].length},34px)">${grid.flatMap((r, y) => [...r].map((ch, x) => `<span class="${ch === '#' ? 'w' : on.has(y + ',' + x) ? 'p' : ''}">${ic[ch] ?? ch}</span>`)).join('')}</div>`;
+}
+
+// ===== بطاقات مبرمج أبوصيبع وحُرّاس أبوصيبع =====
+const NAMES = { guide: 'درع', salman: 'سلمان', cat: 'بسبوسة', fox: 'الثعلب', parrot: 'الببغاء', fisher: 'الصيّاد', cloud: 'غيمة نكد', masked: 'المتنكّر', monster: 'الوحش شاشون', virus: 'الفيروس فرفور' };
+const CARD = {
+  intro: c => (c.title ? `<p class="q">${md(c.title)}</p>` : '') + `<p class="lead">${c.img ? c.img + ' ' : ''}${md(c.text)}</p>`,
+  story: c => c.panels.map(p => `<div class="panel"><b>${NAMES[p.who] || p.who}:</b><span>${md(p.text)}</span></div>`).join(''),
+  recap: c => `<ul>${c.points.map(p => `<li>${md(p)}</li>`).join('')}</ul>` + (c.joke ? `<p class="lead">😄 ${md(c.joke)}</p>` : '') + (c.next ? `<p class="lead">⏭️ القادم: ${md(c.next)}</p>` : ''),
+  mcq: c => head(c) + opts(c.options, c.a) + (c.why ? `<div class="why">💡 ${md(c.why)}</div>` : ''),
+  trace: c => head(c) + gridHTML(c.grid) + `<p>البرنامج: <span class="prog">${c.prog.map(d => ({ up: '⬆️', down: '⬇️', left: '⬅️', right: '➡️' }[d])).join('')}</span></p>` + `<div class="ans">الإجابة: <b class="h">${esc(c.a)}</b> (العلامات: ${Object.entries(c.marks).map(([k, v]) => `${k} = صف ${v[0] + 1}، عمود ${v[1] + 1}`).join(' · ')})</div>`,
+  robot: c => { const p = robotPath(c.grid); return head(c) + gridHTML(c.grid, p) + `<div class="ans">حلّ ممكن (${p ? p.length : 0} أوامر): <span class="prog">${p ? p.join('') : '—'}</span>${c.max ? ` · الحد الأقصى ${c.max} قطع (يمكن استعمال 🔁 كرّر)` : ''}</div>`; },
+  fill: c => head(c) + `<p style="font-size:17px" class="${c.lang && c.lang !== 'txt' ? 'ltr' : ''}">${fillSrc(c.src, c.a, c.lang && c.lang !== 'txt')}</p>` + toks(c.tokens, c.a),
+  type: c => head(c) + `<p style="font-size:17px">${fillSrc(c.src, c.a, c.lang && c.lang !== 'txt')}</p>` + `<div class="ans">الإجابة: <b class="h ltr">${c.a.map(esc).join(' · ')}</b>${c.ci ? ' (لا يهم حجم الحروف)' : ''}</div>`,
+  order: c => head(c) + `<div class="ans">الترتيب الصحيح:<ol class="lines">${c.lines.map(l => `<li>${md(l)}</li>`).join('')}</ol></div>`,
+  play: c => head(c) + `<pre>${esc(c.start)}</pre><p class="lead">يضغط الطالب ▶ تشغيل ويرى النتيجة (${esc(c.lang)}).</p>`,
+  code: c => head(c) + (c.start ? `<p class="lead">الكود المبدئي:</p><pre>${esc(c.start)}</pre>` : '') + (c.checks ? `<ul class="chk">${c.checks.map(k => `<li>${esc(k.msg || k.out || JSON.stringify(k))}</li>`).join('')}</ul>` : '') + (c.hint ? `<div class="why">💡 تلميح: ${md(c.hint)}</div>` : '') + (c.solution ? `<div class="ans solution">الحل النموذجي:<pre>${esc(c.solution)}</pre></div>` : ''),
+  sort: c => head(c) + `<div class="bins ans">${c.bins.map((b, bi) => `<div class="bin"><h4>${b.icon || ''} ${esc(b.label ?? b)}</h4>${c.items.filter(x => x[1] === bi).map(x => `<div>${x[2] || ''} ${md(x[0])}${x[3] ? `<small>${md(x[3])}</small>` : ''}</div>`).join('')}</div>`).join('')}</div>`,
+  meter: c => head(c) + `<p class="lead">يكتب الطالب كلمة سر، ويقيس التطبيق قوتها حتى تصل إلى المستوى ${c.target} (طول، حروف كبيرة وصغيرة، أرقام، رموز).</p><div class="ans">مثال لكلمة سر قوية: <b class="h ltr">Basbousa@Fish2026!</b></div>`,
+  chat: c => head(c) + `<p class="lead">${esc(c.app || '')} — ${esc(c.contact ? c.contact.name : '')}</p>` + c.steps.map(s => `<div class="chatstep"><div class="them">💬 ${md(s.them)}</div>${opts(s.options.map(o => o.text), s.options.findIndex(o => o.ok))}${s.options.map(o => `<div class="why ${o.ok ? '' : 'bad'}">${o.ok ? '✔' : '✘'} ${md(o.why || '')}</div>`).join('')}</div>`).join(''),
+  hotspot: c => head(c) + `<p class="lead">${esc(c.app || '')}${c.from ? ' — ' + (c.from.s ? `<span class="spot">${md(c.from.text)}</span>` : md(c.from.text)) : ''}</p><p style="font-size:17px;line-height:2">${c.body.map(b => typeof b === 'string' ? md(b) : b.s ? `<span class="spot">${md(b.text)}</span>` : md(b.text)).join('')}</p><div class="ans">علامات الخداع:<ul>${Object.values(c.spots).map(v => `<li>${md(v)}</li>`).join('')}</ul></div>`,
+};
+const KIND = { intro: 'مقدّمة', story: 'حكاية', recap: 'خلاصة', mcq: 'اختيار من متعدد', trace: 'تتبّع', robot: 'برمجة الروبوت', fill: 'أكمل الفراغ', type: 'اكتب', order: 'رتّب', play: 'جرّب الكود', code: 'اكتب الكود', sort: 'صنّف', meter: 'مقياس كلمة السر', chat: 'محادثة', hotspot: 'اكتشف الخدعة', pair: 'صِل الأزواج' };
+const ITYPE = { lesson: 'درس', practice: 'تمرين', quiz: 'اختبار', mission: 'مهمّة', boss: 'مواجهة' };
+const renderCard = (c, n) => card(n, KIND[c.t] || c.t, CARD[c.t] ? CARD[c.t](c) : `<pre>${esc(JSON.stringify(c, null, 1))}</pre>`);
+
+// ===== بطاقات أبطال الضاد =====
+const DHAD = {
+  mcq: c => `<p class="q">${md(c.q)}</p>` + opts(c.options, c.a),
+  pair: c => `<p class="q">${md(c.q)}</p><div class="pairs ans">${c.pairs.map(p => `<div>${esc(p[0])} ⟷ <b>${esc(p[1])}</b></div>`).join('')}</div>`,
+  sort: c => CARD.sort({ q: c.q, bins: c.bins, items: c.items }),
+  order: c => `<p class="q">${md(c.q)}</p><div class="toks">القطع: ${c.parts.map(p => `<span>${esc(p)}</span>`).join('')}</div><div class="ans">الترتيب الصحيح: <b class="h" style="font-size:19px">${esc(c.parts.join(c.sep ?? ' '))}</b></div>`,
+  fill: c => `<p class="q">${md(c.q)}</p><p style="font-size:19px">${fillSrc(c.text, c.a)}</p>` + toks(c.tokens, c.a),
+};
+
+// ===== بطاقات مصمّم الويب (coder-web) =====
+// حلول نموذجية لتمارين الكتابة (يتحقق منها هذا العرض بنفس شروط التطبيق)
+const H = (title, body, bodyAttr = '') => `<!DOCTYPE html>\n<html lang="ar" dir="rtl">\n<head>\n  <meta charset="UTF-8">\n  <title>${title}</title>\n</head>\n<body${bodyAttr}>\n${body}\n</body>\n</html>`;
+const WSOL = {
+  'skel:4': H('صفحتي الأولى', '  <h1>مرحبًا بكم في صفحتي</h1>'),
+  'text:4': H('عناوين وفقرات', '  <h1>مدرستي</h1>\n  <h2>من نحن</h2>\n  <p>مدرسة أبوصيبع الابتدائية للبنين.</p>\n  <p>نحب <strong>البرمجة</strong> والتصميم.</p>'),
+  'lists:3': H('قوائمي', '  <h1>قوائمي</h1>\n  <ul>\n    <li>البرمجة</li>\n    <li>الرسم</li>\n    <li>كرة القدم</li>\n  </ul>\n  <ol>\n    <li>أفتح Notepad</li>\n    <li>أكتب الكود</li>\n    <li>أحفظ الملف</li>\n  </ol>'),
+  'attr:4': H('تنسيق', '  <h1 style="text-align:center; color:green">صفحتي الملوّنة</h1>\n  <p style="font-size:20px">اكتب هنا فقرة عن نفسك.</p>', ' style="background-color:#eef3ff"'),
+  'links:3': H('روابط', '  <h1>روابط مفيدة</h1>\n  <a href="https://abusaiba-apps.com" target="_blank">تطبيقات أبوصيبع</a>'),
+  'img:3': H('صور', '  <h1>بلدي البحرين</h1>\n  <img src="images/bahrain.png" alt="علم البحرين" width="300">'),
+  'path:6': H('صلّح الصور', '  <h1>مدرستي في البحرين</h1>\n  <img src="images/bahrain.png" alt="علم البحرين" width="250">\n  <img src="images/school.png" alt="مدرستي" width="250">'),
+  'path:7': H('عن مدرستي', '  <h1>عن مدرستي</h1>\n  <img src="../images/school.png" alt="مدرستي" width="300">'),
+  'project:1': H('بلدي البحرين', '  <h1 style="color:#ce1126; text-align:center">بلدي البحرين</h1>\n  <h2 style="color:#24308f">معالم بلدي</h2>\n  <p>البحرين جزيرة جميلة في الخليج العربي.</p>\n  <ul>\n    <li>قلعة البحرين</li>\n    <li>شجرة الحياة</li>\n  </ul>\n  <img src="images/photo1.png" alt="معلم بحريني" width="250">\n  <h2>أكلات بحرينية</h2>\n  <p>من أشهرها المجبوس والحلوى البحرينية.</p>\n  <img src="images/photo2.png" alt="نخلة" width="250">\n  <p><a href="https://abusaiba-apps.com" target="_blank">تطبيقات أبوصيبع</a></p>', ' style="background-color:#fff8e8"'),
+};
+let RP = null;
+function renderWebStep(st, n, key) {
+  if (st.t === 'learn') return card(n, '📖 تعلّم', `<p class="q">${st.h}</p><div class="learn">${st.body}</div>`);
+  if (st.t === 'quiz') return card(n, 'سؤال', (st.tree ? `<div class="learn"><div class="tree">${st.tree}</div></div>` : '') + `<p class="q">${st.q}</p>` + opts(st.opts, st.a, st.code ? esc : s => s) + `<div class="why">💡 ${st.why}</div>`);
+  if (st.t === 'order') return card(n, 'رتّب (سحب وإفلات)', `<p class="q">${st.h}</p><div class="ans">الترتيب الصحيح:<pre>${esc(st.lines.join('\n'))}</pre></div>`);
+  if (st.t === 'fill') { let k = 0; return card(n, 'أكمل (سحب وإفلات)', `<p class="q">${st.h}</p><pre>${st.tpl.split('___').map((t, i, arr) => esc(t) + (i < arr.length - 1 ? `<span class="blank">${esc(st.ans[k++])}</span>` : '')).join('')}</pre>` + toks(st.pool, st.ans)); }
+  if (st.t === 'check') return card(n, '✋ تطبيق عملي على الجهاز', `<p class="q">${st.h}</p><ul class="chk">${st.items.map(i => `<li>${i}</li>`).join('')}</ul>`);
+  if (st.t === 'topic') return card(n, 'اختيار الموضوع', `<p class="q">${st.h}</p><ul>${st.topics.map(([ic, t, d]) => `<li>${ic} <b>${t}</b>: ${d}</li>`).join('')}</ul>`);
+  if (st.t === 'type') {
+    const sol = WSOL[key], fs = st.fs || {}, page = st.page || 'index.html';
+    const res = sol ? st.checks.map(([lbl, f]) => { let ok = false; try { ok = !!f(sol, { fs }); } catch (e) {} return [lbl, ok]; }) : [];
+    return card(n, '⌨️ اكتب بنفسك', `<p class="q">${st.h}</p><p>${st.task}</p>` + (st.start ? `<p class="lead">الكود المبدئي:</p><pre>${esc(st.start)}</pre>` : '') +
+      `<p class="lead">الشروط التي يفحصها التطبيق:</p><ul class="chk">${st.checks.map(([l]) => `<li>${l}</li>`).join('')}</ul>` +
+      (sol ? `<div class="ans solution">الحل النموذجي ${res.every(r => r[1]) ? '(يحقق كل الشروط ✅)' : '⚠️'}:<pre>${esc(sol)}</pre><iframe class="pv" sandbox data-pv="${esc(key)}"></iframe></div>` : ''));
+  }
+  return card(n, st.t, `<pre>${esc(JSON.stringify(st))}</pre>`);
+}
+
+// ===== التطبيقات =====
+const APPS = [
+  { id: 'coder', name: 'مبرمج أبوصيبع', icon: '../coder.png', url: '../coder/', load: () => loadStagesApp('coder', 5) },
+  { id: 'coder-web', name: 'مصمّم الويب', icon: '../coder.png', url: '../coder-web/', load: loadCoderWeb },
+  { id: 'guardians', name: 'حُرّاس أبوصيبع', icon: '../guardians.png', url: '../guardians/', load: () => loadStagesApp('guardians', 6) },
+  { id: 'arabic', name: 'أبطال الضاد', icon: '../arabic.png', url: '../arabic/', load: loadArabic },
+];
+const DATA = {}; let APP = null, GRADE = 1;
+
+// قائمة الدروس لكل تطبيق: [{group, color, items:[{label, count, render()}]}]
+function outline(app) {
+  const d = DATA[app.id];
+  if (app.id === 'coder' || app.id === 'guardians') return d.map(st => ({ group: `${st.icon} المرحلة ${st.id}: ${st.title}`, color: st.color, desc: st.desc, items: st.items.map(it => ({
+    label: it.title, count: it.cards.length, title: `${it.title}${it.en ? ` <span class="en">${esc(it.en)}</span>` : ''}`, sub: `${ITYPE[it.type] || it.type}${it.edited ? ' · ✏️ معدّل من المعلّم' : ''}`,
+    render: () => (it.taunt ? card('', 'تحدّي الشرير', `<p class="lead">😈 ${md(it.taunt)}</p>`) : '') + it.cards.map((c, k) => renderCard(c, k + 1)).join('') + (it.defeat ? card('', 'هزيمة الشرير', `<p class="lead">🏆 ${md(it.defeat)}</p>`) : '') })) }));
+  if (app.id === 'coder-web') return [{ group: '🌐 المستوى الثاني: HTML', color: '#3f51e0', items: d.L.map(l => ({ label: `${l.icon} ${l.title}`, count: l.steps.length, title: `${l.icon} ${l.title}`, sub: l.desc, render: () => l.steps.map((s, k) => renderWebStep(s, k + 1, l.id + ':' + k)).join('') })) }];
+  const g = d.find(x => x.g === GRADE);
+  return g.units.map(u => ({ group: u.title, color: '#16a873', items: u.lessons.filter(l => l.items.length).map(l => ({ label: l.title, count: l.items.length, title: l.title, sub: `${g.book} · ${u.title}`, render: () => l.items.map((c, k) => card(k + 1, KIND[c.t] || c.t, DHAD[c.t] ? DHAD[c.t](c) : `<pre>${esc(JSON.stringify(c))}</pre>`)).join('') })) })).filter(x => x.items.length);
+}
+
+let FLATL = [], CURI = 0;
+function drawSide() {
+  const groups = outline(APP); FLATL = groups.flatMap(g => g.items);
+  let k = 0;
+  $('#side').innerHTML = `<a class="open" href="${APP.url}" target="_blank">↗ فتح تطبيق «${APP.name}»</a>` +
+    (APP.id === 'arabic' ? `<select id="grade">${DATA.arabic.map(g => { const n = g.units.reduce((s, u) => s + u.lessons.filter(l => l.items.length).length, 0); return `<option value="${g.g}" ${g.g === GRADE ? 'selected' : ''}>الصف ${g.g} (${n} درسًا بمحتوى)</option>`; }).join('')}</select>` : '') +
+    (FLATL.length ? groups.map(g => `<div class="grp"><i style="background:${g.color}"></i>${esc(g.group)}</div>` + g.items.map(it => `<button class="it" data-k="${k++}"><span>${esc(it.label)}</span><small>${it.count}</small></button>`).join('')).join('') : '<p class="empty" style="padding:16px">لم تُضف دروس لهذا الصف بعد.</p>');
+  document.querySelectorAll('.it').forEach(b => b.onclick = () => show(+b.dataset.k));
+  if ($('#grade')) $('#grade').onchange = e => { GRADE = +e.target.value; drawSide(); show(0); };
+}
+function show(i) {
+  CURI = i; const it = FLATL[i];
+  document.querySelectorAll('.it').forEach(b => b.classList.toggle('on', +b.dataset.k === i));
+  if (!it) { $('#main').innerHTML = '<div class="empty">لا يوجد محتوى.</div>'; return; }
+  $('#main').innerHTML = `<div class="lhead"><h2>${it.title}<span class="pill">${it.count} ${APP.id === 'coder-web' ? 'خطوة' : 'بطاقة'}</span></h2><p>${esc(it.sub || '')}</p>
+    <div class="lnav"><button id="pv2" ${i === 0 ? 'disabled' : ''}>→ السابق</button><button id="nx2" ${i === FLATL.length - 1 ? 'disabled' : ''}>التالي ←</button></div></div>` + it.render();
+  $('#pv2').onclick = () => show(i - 1); $('#nx2').onclick = () => show(i + 1);
+  document.querySelectorAll('[data-pv]').forEach(f => { const [lid, s] = f.dataset.pv.split(':'); const st = DATA['coder-web'].L.find(l => l.id === lid).steps[+s]; f.srcdoc = DATA['coder-web'].renderPreview(WSOL[f.dataset.pv], st.fs || {}, st.page || 'index.html'); });
+  const b = document.querySelector('.it.on'); if (b) b.scrollIntoView({ block: 'nearest' });
+  window.scrollTo(0, 0);
+  try { localStorage.setItem('abusaiba-review', JSON.stringify({ app: APP.id, i, g: GRADE })); } catch (e) {}
+}
+async function pick(app, i = 0) {
+  APP = app;
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.a === app.id));
+  $('#side').innerHTML = ''; $('#main').innerHTML = '<div class="empty">جارٍ التحميل…</div>';
+  try { if (!DATA[app.id]) DATA[app.id] = await app.load(); } catch (e) { $('#main').innerHTML = `<div class="empty">تعذّر تحميل محتوى التطبيق.<br><small class="ltr">${esc(e.message)}</small></div>`; return; }
+  drawSide(); show(Math.min(i, FLATL.length - 1));
+}
+
+$('#tabs').innerHTML = APPS.map(a => `<button data-a="${a.id}"><img src="${a.icon}" alt="">${a.name}</button>`).join('');
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => pick(APPS.find(a => a.id === b.dataset.a)));
+$('#showAns').onchange = e => document.body.classList.toggle('hide', !e.target.checked);
+let saved = {}; try { saved = JSON.parse(localStorage.getItem('abusaiba-review')) || {}; } catch (e) {}
+GRADE = saved.g || 1;
+pick(APPS.find(a => a.id === saved.app) || APPS[0], saved.i || 0);
+</script>
+</body>
+</html>
