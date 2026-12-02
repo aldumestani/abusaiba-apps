@@ -167,14 +167,15 @@
   const XP = { lesson: 10, mission: 15, boss: 25 };
   const isDone = (s, it) => !!s.done[it.key];
   // وضع الفعالية: قسم واحد مفتوح (CUSTOM.settings.focusStage)، وطالب الديمو «المفتوح» يتنقّل بحرية
-  const focusIds = () => Array.isArray(SET().focusStages) ? SET().focusStages.map(String) : [];
+  const focusIds = () => ME && ME.demo === 'view' ? [] : Array.isArray(SET().focusStages) ? SET().focusStages.map(String) : [];
   const inFocus = st => focusIds().includes(String(st.id));
-  function isUnlocked(s, it) { const i = FLAT.indexOf(it); return i === 0 || s.demo === 'open' || isDone(s, FLAT[i - 1]) || (inFocus(it.stage) && it === it.stage.items[0]); }
+  function isUnlocked(s, it) { const i = FLAT.indexOf(it); return i === 0 || s.demo === 'open' || s.demo === 'view' || isDone(s, FLAT[i - 1]) || (inFocus(it.stage) && it === it.stage.items[0]); }
   const stageDone = (s, st) => st.items.every(it => isDone(s, it));
   const allDone = s => STAGES.every(st => stageDone(s, st));
   const itemTitle = ref => { const it = FLAT.find(x => x.ref === ref); return it ? `${it.stage.title} ← ${it.title}` : '؟'; };
 
   function addCode(s, kind, ref, title) {
+    if (s.demo === 'view' && kind === 'C') return null; // وضع العرض: بلا شهادات
     const exists = s.codes.find(c => c.kind === kind && c.ref === ref);
     if (exists) return exists;
     const date = new Date().toISOString();
@@ -241,7 +242,7 @@
   const readName = (p, root = document) => [1, 2, 3].map(i => $('#' + p + i, root).value.replace(/\s+/g, ' ').trim());
   const nameError = parts => parts.some(x => !x) ? 'اكتب اسمك <b>الأول والثاني والثالث</b> كما سيظهر في الشهادة 📜' : '';
   const sameName = (a, b) => Codes.normName(a.name) === Codes.normName(b.name) && a.grade === b.grade && a.section === b.section;
-  const nameLocked = s => Object.keys(s.done).length > 0;
+  const nameLocked = s => s.demo === 'view' || Object.keys(s.done).length > 0;
   async function createStudent() {
     const parts = readName('n'), name = parts.join(' ');
     const grade = +$('#nGrade').value, section = +$('#nSec').value;
@@ -289,7 +290,7 @@
       ${focusIds().length ? `<div class="focus-banner">🎯 فعالية اليوم: ${STAGES.filter(inFocus).map(x => esc(x.title)).join(' · ')}</div>` : ''}${STAGES.map((st, si) => {
         if (focusIds().length && !inFocus(st)) return '';
         const done = st.items.filter(it => isDone(s, it)).length;
-        const locked = si > 0 && s.demo !== 'open' && !focusIds().length && !stageDone(s, STAGES[si - 1]);
+        const locked = si > 0 && s.demo !== 'open' && s.demo !== 'view' && !focusIds().length && !stageDone(s, STAGES[si - 1]);
         const won = stageDone(s, st);
         const cert = s.codes.find(c => c.kind === 'C' && c.ref === String(st.id));
         return `<section class="stage ${locked ? 'locked' : ''}" style="--sc:${st.color}">
@@ -1123,7 +1124,7 @@
     let s = Object.values(DB.students).find(x => x.demo === kind);
     if (!s) {
       const now = new Date().toISOString(), id = 'demo-' + kind;
-      s = DB.students[id] = { id, name: kind === 'open' ? 'طالب تجريبي مفتوح' : 'طالب تجريبي مكتمل', grade: 6, section: 1, created: now, xp: 0, done: {}, codes: [], badges: {}, heard: {}, demo: kind };
+      s = DB.students[id] = { id, name: { open: 'طالب تجريبي مفتوح', full: 'طالب تجريبي مكتمل', view: 'زائر (وضع العرض)' }[kind], grade: 6, section: 1, created: now, xp: 0, done: {}, codes: [], badges: {}, heard: {}, demo: kind };
       if (kind === 'full') {
         FLAT.forEach(it => { s.done[it.key] = { date: now, perfect: true, mistakes: 0 }; s.xp += XP[it.type];
           if (it.type === 'boss') addCode(s, 'C', String(it.stage.id), it.stage.certName); else addCode(s, 'D', it.ref, it.title); });
@@ -1446,7 +1447,9 @@
   const codeFromHash = () => { const m = location.hash.match(/#c=(\d{16})/); if (!m) return; history.replaceState(null, '', location.pathname + location.search); askTransfer(m[1].replace(/(\d{4})(?=\d)/g, '$1-')); };
   // لوحة المعلم مخفية عن الطلبة: تُفتح بالرابط ‎#teacher‎ أو بالاختصار Ctrl+Alt+T
   const teacherFromHash = () => { if (location.hash !== '#teacher') return; history.replaceState(null, '', location.pathname + location.search); teacherLogin(); };
+  // وضع العرض: ‎#demo‎ يفتح التطبيق كما يراه الطالب، بلا اسم ولا شهادات، وكل المراحل مفتوحة
+  const demoFromHash = () => { if (location.hash === '#demo') makeDemo('view'); };
   document.addEventListener('keydown', e => { if (e.ctrlKey && e.altKey && e.code === 'KeyT') { e.preventDefault(); teacherLogin(); } });
-  loadDB().then(loadCustom).then(renderLogin).then(codeFromHash).then(teacherFromHash);
-  addEventListener('hashchange', () => { codeFromHash(); teacherFromHash(); });
+  loadDB().then(loadCustom).then(renderLogin).then(codeFromHash).then(teacherFromHash).then(demoFromHash);
+  addEventListener('hashchange', () => { codeFromHash(); teacherFromHash(); demoFromHash(); });
 })();

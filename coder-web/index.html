@@ -306,11 +306,14 @@ const L = [
 ];
 
 // ===== الحالة =====
-const KEY = 'abusaiba-webdev-v1';
+// وضع العرض ‎#demo‎: بلا اسم، كل الدروس مفتوحة، وتقدّم منفصل عن الطلبة
+const DEMO = location.hash === '#demo';
+const KEY = DEMO ? 'abusaiba-webdev-demo' : 'abusaiba-webdev-v1';
 let ST; try { ST = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { ST = {}; }
 ST.done = ST.done || {}; ST.pos = ST.pos || {}; ST.code = ST.code || {};
+if (DEMO) ST.name = 'زائر (وضع العرض)';
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e) {} };
-const unlocked = i => i === 0 || ST.done[L[i - 1].id];
+const unlocked = i => DEMO || i === 0 || ST.done[L[i - 1].id];
 
 // ===== الشاشات =====
 function home() {
@@ -319,9 +322,9 @@ function home() {
   const n = L.filter(l => ST.done[l.id]).length, cur = L.findIndex(l => !ST.done[l.id]);
   $('#app').innerHTML = `<div class="card"><b>مرحبًا ${esc(ST.name)} 👋</b> أنجزت ${n} من ${L.length} دروس${n === L.length ? ' — أحسنت! أنت مصمّم ويب 🏆' : ''}<div class="bar"><i style="width:${n / L.length * 100}%"></i></div></div>
     <div class="lessons">${L.map((l, i) => `<button class="ls ${ST.done[l.id] ? 'done' : ''} ${!unlocked(i) ? 'lock' : ''} ${i === cur ? 'cur' : ''}" data-i="${i}"><span class="n">${i + 1}</span><span class="ic">${l.icon}</span><b>${l.title}</b><small>${l.desc}</small></button>`).join('')}</div>
-    <p style="text-align:center;margin-top:20px"><button class="btn ghost" id="rename">تغيير الاسم</button></p>`;
+    ${DEMO ? '' : '<p style="text-align:center;margin-top:20px"><button class="btn ghost" id="rename">تغيير الاسم</button></p>'}`;
   document.querySelectorAll('.ls').forEach(b => b.onclick = () => { const i = +b.dataset.i; if (unlocked(i)) lesson(i, ST.done[L[i].id] ? 0 : (ST.pos[L[i].id] || 0)); });
-  $('#rename').onclick = () => { delete ST.name; save(); welcome(); };
+  if (!DEMO) $('#rename').onclick = () => { delete ST.name; save(); welcome(); };
 }
 function welcome() {
   $('#who').textContent = '';

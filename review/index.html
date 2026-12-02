@@ -220,10 +220,10 @@ function renderWebStep(st, n, key) {
 
 // ===== التطبيقات =====
 const APPS = [
-  { id: 'coder', name: 'مبرمج أبوصيبع', icon: '../coder.png', url: '../coder/', load: () => loadStagesApp('coder', 5) },
-  { id: 'coder-web', name: 'مصمّم الويب', icon: '../coder.png', url: '../coder-web/', load: loadCoderWeb },
-  { id: 'guardians', name: 'حُرّاس أبوصيبع', icon: '../guardians.png', url: '../guardians/', load: () => loadStagesApp('guardians', 6) },
-  { id: 'arabic', name: 'أبطال الضاد', icon: '../arabic.png', url: '../arabic/', load: loadArabic },
+  { id: 'coder', name: 'مبرمج أبوصيبع', icon: '../coder.png', url: '../coder/#demo', load: () => loadStagesApp('coder', 5) },
+  { id: 'coder-web', name: 'مصمّم الويب', icon: '../coder.png', url: '../coder-web/#demo', load: loadCoderWeb },
+  { id: 'guardians', name: 'حُرّاس أبوصيبع', icon: '../guardians.png', url: '../guardians/#demo', load: () => loadStagesApp('guardians', 6) },
+  { id: 'arabic', name: 'أبطال الضاد', icon: '../arabic.png', url: '../arabic/#demo', load: loadArabic },
 ];
 const DATA = {}; let APP = null, GRADE = 1;
 
@@ -242,7 +242,7 @@ let FLATL = [], CURI = 0;
 function drawSide() {
   const groups = outline(APP); FLATL = groups.flatMap(g => g.items);
   let k = 0;
-  $('#side').innerHTML = `<a class="open" href="${APP.url}" target="_blank">↗ فتح تطبيق «${APP.name}»</a>` +
+  $('#side').innerHTML = `<a class="open" href="${APP.url}" target="_blank">↗ عرض «${APP.name}» كما يراه الطالب</a>` +
     (APP.id === 'arabic' ? `<select id="grade">${DATA.arabic.map(g => { const n = g.units.reduce((s, u) => s + u.lessons.filter(l => l.items.length).length, 0); return `<option value="${g.g}" ${g.g === GRADE ? 'selected' : ''}>الصف ${g.g} (${n} درسًا بمحتوى)</option>`; }).join('')}</select>` : '') +
     (FLATL.length ? groups.map(g => `<div class="grp"><i style="background:${g.color}"></i>${esc(g.group)}</div>` + g.items.map(it => `<button class="it" data-k="${k++}"><span>${esc(it.label)}</span><small>${it.count}</small></button>`).join('')).join('') : '<p class="empty" style="padding:16px">لم تُضف دروس لهذا الصف بعد.</p>');
   document.querySelectorAll('.it').forEach(b => b.onclick = () => show(+b.dataset.k));

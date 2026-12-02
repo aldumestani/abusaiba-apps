@@ -95,7 +95,7 @@
   // ====================== شاشة الدخول ======================
   function renderLogin() {
     ME = null;
-    const list = Object.values(DB.students).sort((a, b) => (b.last || '').localeCompare(a.last || ''));
+    const list = Object.values(DB.students).filter(s => !s.demo).sort((a, b) => (b.last || '').localeCompare(a.last || ''));
     $('#login').innerHTML = `<div class="login-box">
       <div class="hero"><img class="hero-logo" src="img/logo.webp" alt="أبطال الضاد"><div><h1>${APP_NAME}</h1><p>العب وتعلّم لغتك العربيّة… وكن بطلًا من أبطال الضاد! 🦸‍♂️</p></div></div>
       ${list.length ? `<h3>👋 اختر اسمك</h3><div class="students">${list.map(s => `<button class="stu" data-id="${s.id}"><span class="av">${esc(s.name.trim()[0] || '؟')}</span><b>${esc(s.name)}</b><small>الصف ${GRADE[s.grade]} · ⭐ ${stars(s)}</small></button>`).join('')}</div>` : ''}
@@ -493,10 +493,12 @@
 
   // ====================== بدء التشغيل ======================
   const teacherFromHash = () => { if (location.hash !== '#teacher') return; history.replaceState(null, '', location.pathname + location.search); teacherLogin(); };
+  // وضع العرض: ‎#demo‎ يفتح التطبيق كما يراه الطالب بلا اسم ولا تسجيل (طالب «زائر» لا يظهر في قائمة الطلبة)
+  const demoFromHash = () => { if (location.hash !== '#demo') return; if (!DB.students.demo) { DB.students.demo = { id: 'demo', name: 'زائر', grade: 1, stars: {}, best: {}, created: new Date().toISOString(), demo: true }; save(); } enter(DB.students.demo); };
   document.addEventListener('keydown', e => { if (e.ctrlKey && e.altKey && e.code === 'KeyT') { e.preventDefault(); teacherLogin(); } });
-  addEventListener('hashchange', teacherFromHash);
+  addEventListener('hashchange', () => { teacherFromHash(); demoFromHash(); });
   window.__dbg = { fromText, toText, itemsOf, GAME };
   window.DHAD = { $, $$, esc, shuffle, GRADE, KIND, PLANX, gradeOf, itemsOf, RENDER, speedQs, say, beep, confetti, modal, show, renderLogin, sound: () => DB.sound };
   // يبدأ بعد تحميل كل ملفات الصفحة (ومنها class.js إن وُجد)
-  addEventListener('DOMContentLoaded', () => { loadDB(); loadCustom().then(renderLogin).then(teacherFromHash); });
+  addEventListener('DOMContentLoaded', () => { loadDB(); loadCustom().then(renderLogin).then(teacherFromHash).then(demoFromHash); });
 })();
