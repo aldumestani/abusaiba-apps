@@ -1,0 +1,151 @@
+@font-face{font-family:Lalezar;font-weight:400;font-display:swap;src:url(fonts/lalezar-arabic-400-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F;}
+@font-face{font-family:Lalezar;font-weight:400;font-display:swap;src:url(fonts/lalezar-latin-400-normal.woff2) format('woff2');}
+@font-face{font-family:Tajawal;font-weight:500;font-display:swap;src:url(fonts/tajawal-arabic-500-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F;}
+@font-face{font-family:Tajawal;font-weight:500;font-display:swap;src:url(fonts/tajawal-latin-500-normal.woff2) format('woff2');}
+@font-face{font-family:Tajawal;font-weight:700;font-display:swap;src:url(fonts/tajawal-arabic-700-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F;}
+@font-face{font-family:Tajawal;font-weight:700;font-display:swap;src:url(fonts/tajawal-latin-700-normal.woff2) format('woff2');}
+@font-face{font-family:Tajawal;font-weight:800;font-display:swap;src:url(fonts/tajawal-arabic-800-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F;}
+@font-face{font-family:Tajawal;font-weight:800;font-display:swap;src:url(fonts/tajawal-latin-800-normal.woff2) format('woff2');}
+@font-face{font-family:Tajawal;font-weight:900;font-display:swap;src:url(fonts/tajawal-arabic-900-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F;}
+@font-face{font-family:Tajawal;font-weight:900;font-display:swap;src:url(fonts/tajawal-latin-900-normal.woff2) format('woff2');}
+
+:root{--bg:#0f0b2b;--bg2:#16113a;--red:#e0182d;--red2:#a30d1f;--gold:#f6c560;--gold2:#ffe7a8;--ink:#f4f1ff;--mut:#b9b2d9;--card:rgba(255,255,255,.06);--line:rgba(255,255,255,.12)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Tajawal,system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+.ico{width:1em;height:1em;display:inline-block;vertical-align:-.15em}
+#fx{position:fixed;inset:0;z-index:0;pointer-events:none}
+.wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:0 22px}
+/* شريط العلم المسنن */
+.flag{position:fixed;top:0;bottom:0;right:0;width:30px;z-index:6;background:#fff;pointer-events:none}
+.flag:after{content:'';position:absolute;inset:0 0 0 0;background:var(--red);clip-path:polygon(100% 0,40% 0,0 10%,40% 20%,0 30%,40% 40%,0 50%,40% 60%,0 70%,40% 80%,0 90%,40% 100%,100% 100%)}
+nav.top{position:sticky;top:0;z-index:5;backdrop-filter:blur(14px);background:rgba(15,11,43,.72);border-bottom:1px solid var(--line)}
+nav.top .wrap{display:flex;align-items:center;gap:14px;height:64px}
+nav.top .brand{font:400 26px Lalezar;background:linear-gradient(90deg,var(--gold2),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+nav.top .sp{flex:1}
+nav.top a.l{font-weight:700;color:var(--mut);font-size:15px;padding:6px 12px;border-radius:30px;transition:.2s}
+nav.top a.l:hover{color:#fff;background:var(--card)}
+/* البطل */
+.hero{position:relative;min-height:88vh;display:flex;align-items:center;overflow:hidden}
+.hero .bg{position:absolute;inset:0;background-size:cover;background-position:center;transform:scale(1.08);animation:kb 22s ease-in-out infinite alternate}
+.hero .bg.art{background:radial-gradient(60% 70% at 75% 30%,rgba(224,24,45,.55),transparent 70%),radial-gradient(50% 60% at 15% 80%,rgba(246,197,96,.22),transparent 70%),linear-gradient(160deg,#1d1450,#0f0b2b 60%)}
+.hero .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(15,11,43,.15),rgba(15,11,43,.85) 62%),linear-gradient(0deg,var(--bg),transparent 40%)}
+@keyframes kb{to{transform:scale(1.18) translate(-1.5%,1%)}}
+.hero .wrap{width:100%}
+.hero .in{max-width:640px;margin-left:auto}
+.hero.photo .in{margin-left:0;margin-right:auto}
+.hero.photo .shade{background:linear-gradient(270deg,rgba(15,11,43,.1),rgba(15,11,43,.88) 58%),linear-gradient(0deg,var(--bg),transparent 35%)}
+.thero.photo .shade{background:linear-gradient(90deg,rgba(15,11,43,.25),rgba(15,11,43,.9) 60%),linear-gradient(0deg,var(--bg),transparent 40%)}
+.thero.photo .in{margin-left:auto;margin-right:0}
+.kick{display:inline-flex;align-items:center;gap:8px;font-weight:800;color:var(--gold);background:rgba(246,197,96,.1);border:1px solid rgba(246,197,96,.35);padding:6px 14px;border-radius:40px;font-size:15px}
+h1.t{font:400 clamp(56px,9vw,112px)/1.02 Lalezar;margin:18px 0 10px;background:linear-gradient(180deg,#fff 30%,var(--gold2));-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 10px 50px rgba(224,24,45,.35)}
+.hero p.s{font-size:clamp(17px,2vw,21px);color:#e5e0ff;max-width:560px}
+.cta{display:inline-flex;align-items:center;gap:10px;margin-top:26px;font:800 18px Tajawal;padding:15px 30px;border-radius:60px;background:linear-gradient(135deg,var(--red),var(--red2));color:#fff;box-shadow:0 12px 40px rgba(224,24,45,.45),inset 0 1px 0 rgba(255,255,255,.3);transition:.25s;border:0;cursor:pointer}
+.cta:hover{transform:translateY(-3px);box-shadow:0 18px 50px rgba(224,24,45,.6)}
+.cta.gold{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#3b2300;box-shadow:0 12px 40px rgba(246,197,96,.35)}
+.cta.off{background:#3a3560;color:var(--mut);box-shadow:none;cursor:default}
+.cta.ghost{background:transparent;border:1.5px solid var(--line);box-shadow:none}
+/* العداد */
+.cd{display:flex;gap:10px;margin-top:22px;direction:rtl}
+.cd div{min-width:78px;text-align:center;padding:10px 6px;border-radius:16px;background:rgba(255,255,255,.07);border:1px solid var(--line);backdrop-filter:blur(8px)}
+.cd b{display:block;font:400 38px/1 Lalezar;color:#fff}
+.cd small{font-weight:700;color:var(--mut);font-size:13px}
+.cdl{margin-top:14px;font-weight:700;color:var(--gold2)}
+/* أقسام */
+section{position:relative;z-index:1;padding:80px 0}
+h2.h{font:400 clamp(36px,5vw,54px)/1.1 Lalezar;margin-bottom:10px}
+h2.h span{color:var(--gold)}
+p.lead{color:var(--mut);font-size:18px;max-width:700px;margin-bottom:34px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:22px}
+.card{position:relative;border-radius:26px;overflow:hidden;background:var(--card);border:1px solid var(--line);transition:.35s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;isolation:isolate}
+.card:hover{transform:translateY(-8px);border-color:color-mix(in srgb,var(--c) 60%,transparent);box-shadow:0 30px 60px -20px color-mix(in srgb,var(--c) 55%,transparent)}
+.card .im{height:200px;position:relative;overflow:hidden;background:radial-gradient(80% 90% at 70% 20%,color-mix(in srgb,var(--c) 75%,transparent),transparent 70%),linear-gradient(160deg,#241b5e,#120d33)}
+.card .im img{width:100%;height:100%;object-fit:cover;transition:.6s}
+.card:hover .im img{transform:scale(1.07)}
+.card .im .big{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:92px;color:#fff;opacity:.9;filter:drop-shadow(0 10px 30px color-mix(in srgb,var(--c) 80%,#000))}
+.card .im:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(15,11,43,.9),transparent 55%)}
+.chip{position:absolute;top:14px;right:14px;z-index:2;font-weight:800;font-size:13px;padding:5px 12px;border-radius:30px;background:rgba(15,11,43,.75);backdrop-filter:blur(6px);border:1px solid var(--line);display:flex;align-items:center;gap:6px}
+.chip i{width:8px;height:8px;border-radius:50%;background:#888}
+.chip.open i{background:#40c057;box-shadow:0 0 0 0 #40c057;animation:pulse 1.6s infinite}
+.chip.work i{background:var(--gold)}
+.chip.soon i{background:#74c0fc}
+.chip.live i{background:var(--red);animation:pulse 1.2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 currentColor}70%{box-shadow:0 0 0 8px transparent}}
+.card .bd{padding:18px 22px 22px;display:flex;flex-direction:column;flex:1}
+.card h3{font:400 30px/1.15 Lalezar;margin-bottom:4px}
+.card .tool{font-weight:700;color:var(--c);filter:brightness(1.4);font-size:14px}
+.card p{color:var(--mut);font-size:15.5px;margin:10px 0 16px;flex:1}
+.meta{display:flex;flex-wrap:wrap;gap:8px;font-size:13.5px;font-weight:700}
+.meta span{background:rgba(255,255,255,.06);border:1px solid var(--line);padding:4px 10px;border-radius:20px;color:#ddd8f5}
+.card .go{margin-top:16px;font-weight:800;color:#fff;display:flex;align-items:center;gap:8px}
+.card .go b{margin-right:auto;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--c);transition:.3s}
+.card:hover .go b{transform:translateX(-6px)}
+.card.star{grid-column:1/-1;flex-direction:row}
+.card.star .im{height:auto;min-height:320px;flex:1.1}
+.card.star .bd{flex:1;padding:30px}
+.card.star h3{font-size:44px}
+.ribbon{display:flex;gap:10px;align-items:flex-start;background:linear-gradient(135deg,rgba(246,197,96,.18),rgba(246,197,96,.05));border:1px solid rgba(246,197,96,.4);color:var(--gold2);padding:12px 14px;border-radius:16px;font-weight:700;font-size:15px;margin-top:6px}
+.ribbon .ico{font-size:26px;flex:none;color:var(--gold)}
+/* الجدول الزمني */
+.tl{position:relative;border-radius:26px;background:var(--card);border:1px solid var(--line);padding:26px 26px 18px;overflow-x:auto}
+.tl .rows{min-width:820px}
+.tl .row{display:grid;grid-template-columns:210px 1fr;align-items:center;gap:14px;padding:9px 0;border-bottom:1px dashed var(--line)}
+.tl .row:last-child{border:0}
+.tl .nm{font-weight:800;display:flex;align-items:center;gap:8px}
+.tl .nm .ico{color:var(--c);font-size:22px}
+.tl .bar{position:relative;height:34px}
+.tl .seg{position:absolute;top:4px;height:26px;border-radius:14px;font-size:12.5px;font-weight:800;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;padding:0 8px}
+.tl .seg.r{background:color-mix(in srgb,var(--c) 35%,transparent);border:1px dashed var(--c)}
+.tl .seg.w{background:linear-gradient(90deg,var(--c),color-mix(in srgb,var(--c) 70%,#fff));color:#fff;box-shadow:0 6px 18px -6px var(--c)}
+.tl .axis{display:grid;grid-template-columns:210px 1fr;gap:14px;margin-bottom:6px}
+.tl .ticks{position:relative;height:24px;font-size:12px;color:var(--mut);font-weight:700}
+.tl .ticks span{position:absolute;transform:translateX(50%)}
+.tl .now{position:absolute;top:0;bottom:0;width:2px;background:var(--gold);box-shadow:0 0 12px var(--gold);z-index:3}
+.tl .now.nolab:before{display:none}
+.tl .now:before{content:"اليوم";position:absolute;top:-22px;transform:translateX(50%);right:0;font-size:12px;font-weight:800;color:var(--gold)}
+.legend{display:flex;gap:18px;margin-top:12px;font-size:13px;color:var(--mut);font-weight:700}
+.legend i{display:inline-block;width:22px;height:10px;border-radius:6px;margin-left:6px;vertical-align:middle}
+/* صفحة المسار */
+.thero{min-height:70vh}
+.thero .in{max-width:680px}
+.back{display:inline-flex;align-items:center;gap:6px;color:var(--mut);font-weight:700;margin-bottom:8px}
+.two{display:grid;grid-template-columns:1.25fr 1fr;gap:26px;align-items:start}
+.panel{border-radius:24px;background:var(--card);border:1px solid var(--line);padding:26px}
+.panel h3{font:400 28px Lalezar;margin-bottom:12px;color:#fff}
+.steps{counter-reset:s;list-style:none}
+.steps li{position:relative;padding:10px 54px 10px 0;margin-bottom:6px;font-size:17px}
+.steps li:before{counter-increment:s;content:counter(s);position:absolute;right:0;top:6px;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font:400 22px Lalezar;background:var(--c);color:#fff;box-shadow:0 8px 20px -8px var(--c)}
+.crit{display:flex;flex-direction:column;gap:12px}
+.crit .k{display:flex;justify-content:space-between;font-weight:700;font-size:15px;margin-bottom:4px}
+.crit .tr{height:10px;border-radius:10px;background:rgba(255,255,255,.08);overflow:hidden}
+.crit .tr i{display:block;float:right;height:100%;width:0;border-radius:10px;background:linear-gradient(90deg,var(--c),var(--gold));transition:width 1.4s cubic-bezier(.2,.8,.2,1)}
+.in-view .crit .tr i{width:var(--w)}
+.dates{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.dates div{padding:14px;border-radius:18px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
+.dates small{display:block;color:var(--mut);font-weight:700;font-size:13px}
+.dates b{font-size:18px}
+.dates .hot{border-color:var(--red);background:rgba(224,24,45,.12)}
+.ideas{display:flex;flex-wrap:wrap;gap:8px}
+.ideas span{padding:7px 14px;border-radius:30px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-weight:700}
+.formbox{border-radius:24px;overflow:hidden;background:#fff;border:1px solid var(--line);min-height:640px}
+.formbox iframe{width:100%;height:760px;border:0;display:block}
+.note{color:var(--mut);font-size:14px;margin-top:12px}
+footer{position:relative;z-index:1;border-top:1px solid var(--line);padding:30px 0 40px;color:var(--mut);font-size:14px;text-align:center}
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .8s,transform .8s cubic-bezier(.2,.8,.2,1)}
+.reveal.in-view{opacity:1;transform:none}
+@media (max-width:860px){.two{grid-template-columns:1fr}.card.star{flex-direction:column}.card.star .im{min-height:220px}.hero{min-height:auto;padding:70px 0 40px}.hero .shade{background:linear-gradient(0deg,var(--bg) 10%,rgba(15,11,43,.6))}nav.top a.l{display:none}.cd div{min-width:64px}.cd b{font-size:30px}.flag{width:12px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.fbox{border-radius:24px;background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.03));border:1px solid var(--line);padding:26px}
+.fbox h3{font:400 28px Lalezar;margin-bottom:4px}
+.fbox .fd{display:flex;flex-direction:column;gap:6px;margin-top:14px}
+.fbox label{font-weight:800;font-size:15px}
+.fbox input,.fbox select,.fbox textarea{font:500 16px Tajawal;color:#fff;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:14px;padding:12px 14px;outline:none;transition:.2s}
+.fbox input:focus,.fbox select:focus,.fbox textarea:focus{border-color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 30%,transparent)}
+.fbox select option{color:#000}
+.fbox .ok{display:none;text-align:center;padding:30px 10px}
+.fbox .ok b{display:block;font:400 34px Lalezar;color:var(--gold2)}
+.fbox.sent form{display:none}.fbox.sent .ok{display:block}
+.fbox .err{color:#ff8787;font-weight:700;margin-top:10px;min-height:1em}
+.up{display:flex;align-items:center;gap:12px;margin-top:14px;padding:14px;border-radius:16px;border:1px dashed var(--line)}

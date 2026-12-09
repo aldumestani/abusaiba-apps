@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>تحرير المسابقة | وطني بلغة رقمية</title>
+<link rel="stylesheet" href="assets/style.css">
+<style>
+body{background:#f4f2fb;color:#1f1640;font-family:Tajawal,system-ui,sans-serif}
+.bar{position:sticky;top:0;z-index:5;background:#16113a;color:#fff;padding:12px 0;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+.bar .wrap{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.bar h1{font:400 24px Lalezar;color:#ffe7a8;margin-left:auto}
+.b{font:800 15px Tajawal;border:0;border-radius:12px;padding:10px 16px;cursor:pointer;background:#fff;color:#16113a}
+.b.red{background:#e0182d;color:#fff}.b.gold{background:#f6c560;color:#3b2300}.b.ghost{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.35)}
+.b.sm{padding:6px 10px;font-size:13px;background:#eee9ff}
+main{padding:24px 0 80px}
+.box{background:#fff;border:1.5px solid #e4def8;border-radius:20px;padding:20px;margin-bottom:18px}
+.box h2{font:400 26px Lalezar;margin-bottom:10px;display:flex;align-items:center;gap:10px}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.f{display:flex;flex-direction:column;gap:4px}
+.f.w{grid-column:1/-1}
+.f label{font-weight:800;font-size:14px;color:#4a4270}
+.f small{color:#7a72a0;font-size:12.5px}
+.f input,.f textarea,.f select{font:500 15px Tajawal;border:1.5px solid #ddd6f5;border-radius:12px;padding:9px 12px;background:#fbfaff;color:#1f1640}
+.f textarea{min-height:90px;resize:vertical;line-height:1.7}
+.f input[type=color]{padding:2px;height:42px}
+details.tr{border:1.5px solid #e4def8;border-radius:18px;margin-bottom:12px;background:#fff;overflow:hidden}
+details.tr>summary{list-style:none;cursor:pointer;padding:14px 18px;display:flex;align-items:center;gap:12px;font-weight:800;font-size:17px;border-right:8px solid var(--c)}
+details.tr>summary::-webkit-details-marker{display:none}
+details.tr>summary .d{margin-right:auto;font-size:13px;color:#7a72a0;font-weight:700}
+details.tr .in2{padding:4px 18px 18px}
+.thumb{width:84px;height:48px;border-radius:8px;object-fit:cover;background:#eee}
+.sec{font:800 15px Tajawal;color:#e0182d;margin:14px 0 6px;grid-column:1/-1;border-bottom:1px dashed #e4def8;padding-bottom:4px}
+.warn{background:#fff6dc;color:#8a4b00;border-radius:12px;padding:10px 14px;font-weight:700;margin-top:8px}
+.ok{background:#e6fcf5;color:#087f5b}
+#msg{position:fixed;bottom:18px;left:18px;z-index:9;display:none;padding:12px 18px;border-radius:14px;font-weight:800;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+.tl2{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.tl2 div{display:grid;grid-template-columns:200px 1fr;gap:10px;align-items:center;font-size:14px}
+.tl2 .bb{position:relative;height:18px;background:#f1eefc;border-radius:9px}
+.tl2 .bb i{position:absolute;top:0;bottom:0;border-radius:9px}
+</style></head><body>
+<div class="bar"><div class="wrap">
+<h1>✏️ تحرير مسابقة العيد الوطني</h1>
+<button class="b ghost" onclick="preview()">معاينة</button>
+<button class="b gold" onclick="download()">تنزيل data.json</button>
+<button class="b red" onclick="publish()">نشر على الموقع</button>
+</div></div>
+<main class="wrap">
+<div class="box">
+<h2>طريقة الحفظ</h2>
+<p style="color:#5b5480">تعديلاتك تُحفظ تلقائيًا في هذا المتصفح. لنشرها: إما <b>«نشر على الموقع»</b> (يكتب الملف مباشرة في مستودع GitHub الخاص بالموقع، ويحتاج رمز وصول مرة واحدة)، أو <b>«تنزيل data.json»</b> ثم ارفعه بنفسك داخل مجلد national-day.</p>
+<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:800">إعدادات النشر على GitHub</summary>
+<div class="g" style="margin-top:10px">
+<div class="f"><label>اسم الحساب أو المنظمة (owner)</label><input id="gh_owner" dir="ltr"></div>
+<div class="f"><label>اسم المستودع (repo)</label><input id="gh_repo" dir="ltr"></div>
+<div class="f"><label>الفرع</label><input id="gh_branch" dir="ltr" placeholder="main"></div>
+<div class="f"><label>مسار المجلد في المستودع</label><input id="gh_dir" dir="ltr" placeholder="national-day"></div>
+<div class="f w"><label>رمز الوصول (Fine-grained token بصلاحية Contents: Read and write على هذا المستودع فقط)</label><input id="gh_token" type="password" dir="ltr"><small>يُحفظ في هذا المتصفح فقط ولا يُرسل إلا إلى GitHub. لا تستخدم هذه الصفحة على جهاز مشترك.</small></div>
+</div></details>
+</div>
+
+<div class="box"><h2>الجدول الزمني <button class="b sm" onclick="sortByDate()">ترتيب المسابقات حسب الموعد</button></h2><div id="tl"></div><div id="warns"></div></div>
+
+<div class="box"><h2>معلومات عامة</h2><div class="g" id="gen"></div></div>
+
+<div class="box"><h2>المسابقات <button class="b sm" onclick="addTrack()">+ إضافة مسابقة</button></h2><div id="tracks"></div></div>
+</main>
+<div id="msg"></div>
+<script src="assets/icons.js"></script>
+<script src="assets/data-default.js"></script>
+<script>
+const KEY = 'ndDraft', $ = s => document.querySelector(s);
+let D;
+const msg = (t, ok = true) => { const m = $('#msg'); m.textContent = t; m.style.display = 'block'; m.style.background = ok ? '#e6fcf5' : '#fff0f0'; m.style.color = ok ? '#087f5b' : '#c92a2a'; clearTimeout(m._t); m._t = setTimeout(() => m.style.display = 'none', 4000); };
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const save = () => { localStorage[KEY] = JSON.stringify(D); drawTL(); };
+const GEN = [['title', 'عنوان المسابقة'], ['subtitle', 'العنوان الفرعي', 'w'], ['intro', 'نص الترحيب في الصفحة الرئيسية', 'w', 'ta'], ['school', 'اسم المدرسة'], ['team', 'اسم الفريق'], ['heroImage', 'صورة الواجهة (مسار أو رابط)', 'w', 'img'], ['featured', 'المسابقة المميزة (البطاقة الكبيرة)', '', 'feat'], ['formEndpoint', 'رابط استقبال الاستمارات (Power Automate) – اتركه فارغًا لاستخدام الروابط اليدوية', 'w', 'ltr'], ['rules', 'الشروط العامة (شرط في كل سطر)', 'w', 'lines'], ['schoolRules', 'شروط المسابقات على مستوى المدارس (شرط في كل سطر)', 'w', 'lines']];
+const TF = [
+  ['sec', 'الأساسيات'], ['name', 'اسم المسابقة'], ['id', 'المعرّف (بالإنجليزية، بلا مسافات)', '', 'ltr'], ['tool', 'الأداة'], ['grades', 'الفئة / الصفوف'], ['color', 'اللون', '', 'color'], ['icon', 'الأيقونة', '', 'icon'], ['image', 'الصورة (مسار أو رابط)', 'w', 'img'], ['live', 'منافسة حضورية', '', 'bool'], ['scope', 'نطاق المسابقة', '', 'scope'], ['star', 'شريط مميز (اختياري)', 'w'], ['brief', 'الوصف', 'w', 'ta'],
+  ['sec', 'المواعيد (اترك التسجيل فارغًا إذا لم يكن هناك تسجيل)'], ['regStart', 'بداية التسجيل', '', 'dt'], ['regEnd', 'نهاية التسجيل', '', 'dt'], ['start', 'بداية التنفيذ / المنافسة', '', 'dt'], ['end', 'آخر موعد للتسليم', '', 'dt'],
+  ['sec', 'الروابط'], ['registerUrl', 'رابط استمارة التسجيل', 'w', 'ltr'], ['submitUrl', 'رابط استمارة التسليم', 'w', 'ltr'], ['uploadUrl', 'رابط رفع الملفات (طلب ملفات من OneDrive)', 'w', 'ltr'], ['submitLabel', 'نص زر التسليم (اختياري)'],
+  ['sec', 'المحتوى'], ['steps', 'خطوات المشاركة (خطوة في كل سطر)', 'w', 'lines'], ['ideas', 'أفكار أو معالم مقترحة (فكرة في كل سطر)', 'w', 'lines'], ['criteria', 'معايير التحكيم (المعيار | الدرجة في كل سطر)', 'w', 'crit'], ['fields', 'حقول الاستمارة المدمجة (حقل في كل سطر)', 'w', 'lines'],
+];
+function field(obj, [k, label, w, type], path) {
+  if (k === 'sec') return `<div class="sec">${label}</div>`;
+  const v = obj[k], id = path + '.' + k, attr = `data-p="${id}"`;
+  let inp;
+  if (type === 'ta') inp = `<textarea ${attr}>${esc(v)}</textarea>`;
+  else if (type === 'lines') inp = `<textarea ${attr} data-t="lines">${esc((v || []).join('\n'))}</textarea>`;
+  else if (type === 'crit') inp = `<textarea ${attr} data-t="crit">${esc((v || []).map(c => c.join(' | ')).join('\n'))}</textarea><small>المجموع: ${(v || []).reduce((a, c) => a + (+c[1] || 0), 0)}</small>`;
+  else if (type === 'dt') inp = `<input type="datetime-local" ${attr} value="${esc(v)}">`;
+  else if (type === 'color') inp = `<input type="color" ${attr} value="${esc(v || '#e0182d')}">`;
+  else if (type === 'bool') inp = `<select ${attr} data-t="bool"><option value="0">لا</option><option value="1" ${v ? 'selected' : ''}>نعم – يوم الاحتفال</option></select>`;
+  else if (type === 'scope') inp = `<select ${attr}><option value="school">داخل المدرسة</option><option value="schools" ${v === 'schools' ? 'selected' : ''}>على مستوى المدارس</option></select>`;
+  else if (type === 'icon') inp = `<select ${attr}>${Object.keys(ICONS).map(n => `<option ${n === v ? 'selected' : ''}>${n}</option>`).join('')}</select>`;
+  else if (type === 'feat') inp = `<select ${attr}>${D.tracks.map(t => `<option value="${esc(t.id)}" ${t.id === v ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</select>`;
+  else if (type === 'img') inp = `<div style="display:flex;gap:6px;align-items:center">${v ? `<img class="thumb" src="${esc(v)}">` : ''}<input ${attr} dir="ltr" style="flex:1" value="${esc(v)}"><label class="b sm" style="cursor:pointer">رفع<input type="file" accept="image/*" hidden data-img="${id}"></label></div>`;
+  else inp = `<input ${attr} ${type === 'ltr' ? 'dir="ltr"' : ''} value="${esc(v)}">`;
+  return `<div class="f ${w || ''}"><label>${label}</label>${inp}</div>`;
+}
+const getObj = p => { const [a, i] = p.split('.'); return a === 'gen' ? D : D.tracks[+i]; };
+function render() {
+  $('#gen').innerHTML = GEN.map(f => field(D, f, 'gen')).join('');
+  $('#tracks').innerHTML = D.tracks.map((t, i) => `<details class="tr" style="--c:${t.color}" ${render.open === i ? 'open' : ''} data-i="${i}">
+  <summary>${t.image ? `<img class="thumb" src="${esc(t.image)}">` : ''}<span>${esc(t.name)}</span><span class="d">${t.end ? 'آخر موعد ' + t.end.replace('T', ' ') : ''}</span></summary>
+  <div class="in2"><div class="g">${TF.map(f => field(t, f, 't.' + i)).join('')}</div>
+  <div style="display:flex;gap:8px;margin-top:14px"><button class="b sm" onclick="move(${i},-1)">▲ لأعلى</button><button class="b sm" onclick="move(${i},1)">▼ لأسفل</button><button class="b sm" onclick="dup(${i})">نسخ</button><button class="b sm" style="background:#ffe3e3;color:#c92a2a;margin-right:auto" onclick="del(${i})">حذف المسابقة</button></div></div></details>`).join('');
+  document.querySelectorAll('details.tr').forEach(d => d.ontoggle = () => { if (d.open) render.open = +d.dataset.i; });
+  drawTL();
+}
+document.addEventListener('input', e => {
+  const p = e.target.dataset.p; if (!p) return;
+  const [a, i, k] = p.split('.'); const o = a === 'gen' ? D : D.tracks[+i]; const key = a === 'gen' ? i : k; const t = e.target.dataset.t; let v = e.target.value;
+  if (t === 'lines') v = v.split('\n').map(s => s.trim()).filter(Boolean);
+  else if (t === 'crit') v = v.split('\n').map(s => s.split('|').map(x => x.trim())).filter(c => c[0]).map(c => [c[0], +c[1] || 0]);
+  else if (t === 'bool') v = v === '1';
+  o[key] = v; save();
+});
+document.addEventListener('change', async e => {
+  const p = e.target.dataset.img; if (!p || !e.target.files[0]) return;
+  const file = e.target.files[0], name = 'img/' + Date.now() + '-' + file.name.replace(/[^\w.-]/g, '_');
+  const [a, i] = p.split('.'); const o = a === 'gen' ? D : D.tracks[+i]; const key = p.split('.').pop();
+  try {
+    const b64 = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result.split(',')[1]); fr.readAsDataURL(file); });
+    if (gh().token) { await putFile(name, b64, 'رفع صورة للمسابقة'); o[key] = name; msg('رُفعت الصورة إلى الموقع'); }
+    else { o[key] = 'data:' + file.type + ';base64,' + b64; msg('أُضيفت الصورة داخل الملف. للأفضل اضبط إعدادات GitHub لرفعها كملف مستقل.', false); }
+    save(); render();
+  } catch (x) { msg('تعذّر رفع الصورة: ' + x.message, false); }
+});
+function drawTL() {
+  const T = D.tracks.filter(t => t.start && t.end); if (!T.length) return;
+  const d = s => new Date(s + ':00+03:00'), all = T.flatMap(t => [t.regStart, t.start, t.end].filter(Boolean)).map(d);
+  const A = Math.min(...all), B = Math.max(...all), pos = x => (d(x) - A) / (B - A || 1) * 100;
+  $('#tl').innerHTML = '<div class="tl2">' + T.map(t => `<div><b>${esc(t.name)}</b><div class="bb">${t.regStart && t.regEnd ? `<i style="right:${pos(t.regStart)}%;width:${Math.max(pos(t.regEnd) - pos(t.regStart), 1)}%;background:${t.color}55;border:1px dashed ${t.color}"></i>` : ''}<i style="right:${pos(t.start)}%;width:${Math.max(pos(t.end) - pos(t.start), 1)}%;background:${t.color}"></i></div></div>`).join('') + '</div>';
+  const w = []; const byDay = {};
+  T.forEach(t => { const k = t.end.slice(0, 10); (byDay[k] = byDay[k] || []).push(t.name); if (d(t.end) < d(t.start)) w.push(`«${t.name}»: آخر موعد قبل البداية.`); if (t.regEnd && d(t.regEnd) > d(t.end)) w.push(`«${t.name}»: نهاية التسجيل بعد آخر موعد.`); });
+  Object.entries(byDay).forEach(([k, v]) => v.length > 1 && w.push(`يوم ${k} فيه أكثر من موعد نهائي: ${v.join('، ')}.`));
+  $('#warns').innerHTML = w.length ? w.map(x => `<div class="warn">⚠️ ${esc(x)}</div>`).join('') : '<div class="warn ok">✔ لا تعارض في المواعيد النهائية.</div>';
+}
+function move(i, s) { const j = i + s; if (j < 0 || j >= D.tracks.length) return; [D.tracks[i], D.tracks[j]] = [D.tracks[j], D.tracks[i]]; render.open = j; save(); render(); }
+function dup(i) { const c = JSON.parse(JSON.stringify(D.tracks[i])); c.id += '-2'; c.name += ' (نسخة)'; delete c.page; D.tracks.splice(i + 1, 0, c); render.open = i + 1; save(); render(); }
+function del(i) { if (!confirm('حذف «' + D.tracks[i].name + '»؟')) return; D.tracks.splice(i, 1); save(); render(); }
+function addTrack() { D.tracks.push({ id: 'new' + Date.now() % 10000, name: 'مسابقة جديدة', tool: '', grades: '', icon: 'star', color: '#e0182d', image: '', star: '', live: false, regStart: '', regEnd: '', start: '', end: '', registerUrl: '', submitUrl: '', uploadUrl: '', submitLabel: '', brief: '', steps: [], ideas: [], criteria: [], fields: ['الاسم الثلاثي', 'الصف والشعبة'] }); render.open = D.tracks.length - 1; save(); render(); }
+function sortByDate() { D.tracks.sort((a, b) => (a.regStart || a.start || '').localeCompare(b.regStart || b.start || '')); save(); render(); }
+function preview() { localStorage.ndPreview = JSON.stringify(D); window.open('index.html?preview=1', '_blank'); }
+function download() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(D, null, 2)], { type: 'application/json' })); a.download = 'data.json'; a.click(); msg('نُزّل data.json – ارفعه داخل مجلد national-day'); }
+const GH = ['owner', 'repo', 'branch', 'dir', 'token'];
+const gh = () => Object.fromEntries(GH.map(k => [k, ($('#gh_' + k).value || '').trim()]));
+GH.forEach(k => { const el = $('#gh_' + k); el.value = localStorage['gh_' + k] || ''; el.oninput = () => localStorage['gh_' + k] = el.value.trim(); });
+const b64utf8 = s => btoa(unescape(encodeURIComponent(s)));
+async function putFile(rel, b64, message) {
+  const g = gh(); if (!g.owner || !g.repo || !g.token) throw new Error('أكمل إعدادات GitHub أولًا');
+  const p = (g.dir || 'national-day').replace(/^\/|\/$/g, '') + '/' + rel, url = `https://api.github.com/repos/${g.owner}/${g.repo}/contents/${p.split('/').map(encodeURIComponent).join('/')}`;
+  const H = { Authorization: 'Bearer ' + g.token, Accept: 'application/vnd.github+json' };
+  const cur = await fetch(url + '?ref=' + (g.branch || 'main'), { headers: H }); const sha = cur.ok ? (await cur.json()).sha : undefined;
+  const r = await fetch(url, { method: 'PUT', headers: H, body: JSON.stringify({ message, content: b64, branch: g.branch || 'main', sha }) });
+  if (!r.ok) throw new Error((await r.json()).message || r.status);
+}
+async function publish() {
+  try { await putFile('data.json', b64utf8(JSON.stringify(D, null, 2)), 'تحديث بيانات مسابقة العيد الوطني'); msg('نُشر ✔ يظهر التحديث على الموقع خلال دقيقة تقريبًا'); }
+  catch (x) { msg('لم يُنشر: ' + x.message + ' — يمكنك استخدام «تنزيل data.json»', false); }
+}
+(async () => {
+  const draft = localStorage[KEY];
+  const live = await fetch('data.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw 0; return r.json(); }).catch(() => window.ND_DEFAULT);
+  D = draft ? JSON.parse(draft) : live;
+  if (draft && live) document.querySelector('main').insertAdjacentHTML('afterbegin', `<div class="warn" style="margin-bottom:14px">لديك مسودة محفوظة في هذا المتصفح. <button class="b sm" onclick="localStorage.removeItem('${KEY}');location.reload()">تجاهلها وتحميل النسخة المنشورة</button></div>`);
+  render();
+})();
+</script></body></html>

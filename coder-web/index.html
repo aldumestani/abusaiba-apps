@@ -45,7 +45,53 @@ main{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
 .step{margin-top:14px}
 .step h3{margin:0 0 8px;font-size:19px;color:var(--navy)}
 .step p,.step li{line-height:1.9}
-.tag{display:inline-block;font-size:12px;font-weight:700;background:#fff3d6;color:#a35c00;border-radius:20px;padding:1px 10px;margin-bottom:6px}
+.tag{display:inline-block;font-size:15px;font-weight:700;background:#fff3d6;color:#a35c00;border-radius:20px;padding:3px 14px;margin-bottom:6px}
+/* لوحة المفاتيح */
+.kb{direction:ltr;display:flex;flex-direction:column;gap:6px;align-items:center;margin:12px 0;background:#e2e8f0;border-radius:14px;padding:12px;overflow-x:auto}
+.krow{display:flex;gap:5px}.krow.r2{margin-left:30px}
+.k{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:44px;height:50px;background:#fff;border-radius:8px;border-bottom:4px solid #94a3b8;font-size:14px;color:#94a3b8;padding:0 6px}
+.k b{font-family:Consolas,monospace;font-size:16px;color:#64748b}.k small{font-family:Tahoma,Arial,sans-serif;font-size:15px;color:#94a3b8;line-height:1}
+.ak{font-family:Tahoma,Arial,sans-serif;font-size:1.25em;color:#1e3a8a}
+.k.wide{min-width:84px}
+.k.hl{background:#dbeafe;border-color:#3f51e0;color:#1e3a8a;transform:scale(1.08)}.k.hl b,.k.hl small{color:#1e3a8a;font-weight:900}
+.k.hl2{background:#fce7f3;border-color:#db2777;transform:scale(1.08)}.k.hl2 b,.k.hl2 small{color:#9d174d;font-weight:900}
+.k.hl-s{background:#ffedd5;border-color:#f97316}.k.hl-s b{color:#c2410c}
+.hlk{background:#dbeafe;color:#1e3a8a;border-radius:6px;padding:0 6px;font-weight:700}.hlk.s{background:#ffedd5;color:#c2410c}
+table.syms{border-collapse:collapse;width:100%;margin:8px 0}table.syms th,table.syms td{border:1px solid var(--line);padding:6px 10px;text-align:right}
+table.syms th{background:#eef0ff;font-size:14px}table.syms td.ltr{font-family:Consolas,monospace;font-size:24px;font-weight:700;text-align:center;color:var(--blue);width:60px}
+kbd{display:inline-block;background:#fff;border:1px solid #cbd5e1;border-bottom-width:3px;border-radius:6px;padding:0 7px;font-family:Consolas,monospace;font-size:.9em;direction:ltr;unicode-bidi:isolate}
+details.kbhelp{background:#eef6ff;border:2px solid #bfdbfe;border-radius:12px;padding:6px 14px;margin:8px 0}details.kbhelp summary{cursor:pointer;font-weight:700}
+.lang{display:inline-block;background:#f7f8ff;border-radius:10px;padding:6px 14px;font-weight:700}.lang .ltr{background:#3f51e0;color:#fff;border-radius:6px;padding:0 6px}
+ol.type-steps li{line-height:2.2}
+.todo{margin-top:14px;background:#eefbf3;border:2px dashed #86efac;border-radius:12px;padding:8px 14px;line-height:1.8}
+/* رسم الوسم */
+.anat{display:grid;grid-template-columns:auto auto auto;justify-content:center;gap:6px 4px;direction:ltr;margin:14px 0}
+.anat .pc{font-family:Consolas,'Courier New',monospace;font-size:30px;font-weight:700;padding:10px 16px;border-radius:12px;text-align:center}
+.anat .cont.pc{font-family:Cairo;direction:rtl}
+.anat .open{background:#dbeafe;color:#1e40af}.anat .cont{background:#fef3c7;color:#92400e}.anat .close{background:#fce7f3;color:#9d174d}
+.anat .lb{direction:rtl;text-align:center;font-size:14px;line-height:1.6;border-radius:10px;padding:4px 8px;background:none!important}
+.tagrows{display:grid;gap:8px;margin:8px 0}.tagrows div{display:grid;grid-template-columns:minmax(0,1.3fr) auto 1fr auto;gap:10px;align-items:center;background:#f7f8ff;border-radius:10px;padding:6px 12px}
+.tagrows code{direction:ltr;justify-self:start;font-size:15px}.tagrows small{color:#5a6185}
+/* رسم هيكل الصفحة */
+.c-head{color:#b45309}.c-body{color:#15803d}
+.struct{display:grid;grid-template-columns:1.2fr 1fr;gap:16px;margin:12px 0;align-items:start}
+@media (max-width:820px){.struct{grid-template-columns:1fr}}
+.boxes{direction:ltr}
+.bx{border:3px solid;border-radius:14px;padding:26px 10px 10px;position:relative;margin-top:6px}
+.bx .bt{position:absolute;top:-2px;left:10px;font-family:Consolas,monospace;font-size:13px;font-weight:700;padding:1px 10px;border-radius:0 0 8px 8px;color:#fff;direction:ltr}
+.bx.html{border-color:#3f51e0;background:#f3f5ff}.bx.html>.bt{background:#3f51e0}
+.bx.head{border-color:#f59e0b;background:#fffbeb}.bx.head>.bt{background:#d97706}
+.bx.body{border-color:#22c55e;background:#f0fdf4;margin-top:12px}.bx.body>.bt{background:#16a34a}
+.bx .ln{font-family:Consolas,monospace;font-size:14px;background:#fff;border-radius:8px;padding:5px 8px;margin-top:6px;direction:ltr}
+.bx .ln small{font-family:Cairo;color:#5a6185;direction:rtl;unicode-bidi:isolate}
+.browser{border:3px solid #cbd5e1;border-radius:14px;overflow:hidden;background:#fff}
+.tabbar{background:#e2e8f0;padding:6px 8px 0}.btab{display:inline-block;background:#fff;border-radius:10px 10px 0 0;padding:4px 14px;font-weight:700;border:3px solid #f59e0b;border-bottom:0}
+.addr{background:#f1f5f9;margin:0;padding:4px 10px;font-size:13px;color:#64748b;border-bottom:1px solid #e2e8f0}
+.page{padding:20px 14px 30px;border:3px solid #22c55e;margin:8px;border-radius:10px}.page h1{margin:0;font-size:28px}
+i.n1,i.n2{font-style:normal;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;color:#fff;font-size:14px;font-weight:700;vertical-align:middle;font-family:Cairo}
+i.n1{background:#d97706}i.n2{background:#16a34a}
+ul.keys{list-style:none;padding:0}ul.keys li{margin:6px 0;line-height:1.9}
+pre.code .r-head{background:#78350f66;display:inline-block;width:100%;border-inline-start:4px solid #f59e0b}pre.code .r-body{background:#14532d77;display:inline-block;width:100%;border-inline-start:4px solid #22c55e}
 pre.code{background:var(--code);color:#e6e8ff;border-radius:14px;padding:12px 16px;font-family:Consolas,'Courier New',monospace;font-size:15px;line-height:1.7;overflow:auto;text-align:left;margin:10px 0}
 pre.code .t{color:#7dd3fc}pre.code .a{color:#fbbf24}pre.code .v{color:#86efac}pre.code .c{color:#94a3b8}
 .tree{background:#fffdf5;border:2px dashed #f2c76b;border-radius:14px;padding:10px 16px;font-family:Consolas,'Courier New',monospace;font-size:15px;line-height:1.8;direction:ltr;text-align:left;white-space:pre;overflow:auto}
@@ -91,6 +137,16 @@ pre.code .t{color:#7dd3fc}pre.code .a{color:#fbbf24}pre.code .v{color:#86efac}pr
 .topics b{display:block;font-size:17px}.topics small{color:#5a6185;line-height:1.6}
 .done-box{text-align:center;padding:30px}.done-box .big{font-size:70px}
 footer{text-align:center;color:#7a80a8;font-size:13px;padding:20px}
+.projbtn{display:grid;grid-template-columns:auto 1fr;gap:0 12px;align-items:center;width:100%;margin-top:12px;text-align:right;border:2px solid #ce1126;background:linear-gradient(135deg,#fff,#fff1f2);border-radius:18px;padding:12px 16px}
+.projbtn span{grid-row:span 2;font-size:36px}.projbtn b{font-size:18px;color:#9f1239}.projbtn small{color:#5a6185}
+.pbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}.pbar .sp{flex:1}
+.pbar input{font:inherit;padding:5px 10px;border:2px solid var(--line);border-radius:10px;width:150px}
+.btn.sm{padding:4px 12px;font-size:14px}label.btn{display:inline-block;cursor:pointer}
+.files .x{border:0;background:none;color:var(--bad);cursor:pointer;font-size:13px}
+.ftabs{display:flex;gap:6px;margin-top:10px;direction:ltr;justify-content:flex-end}.ftabs button{border:2px solid var(--line);background:#fff;border-radius:10px 10px 0 0;padding:4px 12px;font-family:Consolas,monospace;font-size:14px}
+.ftabs button.on{background:var(--code);color:#fff;border-color:var(--code)}
+details.facts{background:#fff8e8;border:2px solid #f6d58b;border-radius:12px;padding:6px 14px;margin:8px 0}details.facts summary{cursor:pointer;font-weight:700}details.facts li{line-height:1.8}
+.muted{color:#5a6185;font-size:14px}
 </style>
 </head>
 <body>
@@ -150,17 +206,82 @@ const SKEL = [
   ['كل الوسوم مغلقة: <code>html</code> و<code>head</code> و<code>body</code>', c => closed('html')(c) && closed('head')(c) && closed('body')(c)],
 ];
 
+// ===== لوحة المفاتيح: كيف نكتب رموز الكود =====
+const key = (en, ar, cls = '') => `<span class="k ${cls}"><b class="ltr">${en}</b><small>${ar}</small></span>`;
+const KEYBOARD = `<div class="kb">
+  <div class="krow">${key('Shift', '', 'wide hl-s')}${['Z ئ', 'X ء', 'C ؤ', 'V ر', 'B لا', 'N ى', 'M ة'].map(x => key(...x.split(' '))).join('')}${key('&lt; ,', 'و', 'hl')}${key('&gt; .', 'ز', 'hl')}${key('? /', 'ظ', 'hl2')}${key('Shift', '', 'wide hl-s')}</div>
+  <div class="krow r2">${['A ش', 'S س', 'D ي', 'F ب', 'G ل', 'H ا', 'J ت', 'K ن', 'L م'].map(x => key(...x.split(' '))).join('')}${key('; :', 'ك')}${key('&quot; \'', 'ط', 'hl')}${key('Enter', '', 'wide')}</div>
+</div>`;
+const SYMS = `<table class="syms"><tr><th>الرمز</th><th>اسمه</th><th>كيف أكتبه؟ (والكيبورد على الإنجليزي)</th></tr>
+  <tr><td class="ltr"><bdo dir="ltr">&lt;</bdo></td><td>أصغر من (فتح الوسم)</td><td>اضغط <kbd>Shift</kbd> مع زر <b class="ak">و</b></td></tr>
+  <tr><td class="ltr"><bdo dir="ltr">&gt;</bdo></td><td>أكبر من (إغلاق الوسم)</td><td>اضغط <kbd>Shift</kbd> مع زر <b class="ak">ز</b></td></tr>
+  <tr><td class="ltr"><bdo dir="ltr">/</bdo></td><td>الشرطة المائلة</td><td>زر <b class="ak">ظ</b> وحده (بلا Shift)</td></tr>
+  <tr><td class="ltr"><bdo dir="ltr">"</bdo></td><td>علامة التنصيص</td><td>اضغط <kbd>Shift</kbd> مع زر <b class="ak">ط</b></td></tr>
+  <tr><td class="ltr"><bdo dir="ltr">=</bdo></td><td>يساوي</td><td>الزر الذي قبل <kbd>Backspace</kbd> مباشرة</td></tr></table>`;
+const KBHELP = `<details class="kbhelp"><summary>⌨️ كيف أكتب <span class="ltr">&lt; &gt; / " =</span> ؟</summary><p>غيّر لغة الكيبورد إلى الإنجليزي بـ <kbd>Alt</kbd> + <kbd>Shift</kbd> (يظهر <b>ENG</b> أسفل الشاشة)، ثم:</p>${KEYBOARD}${SYMS}</details>`;
+
 // ===== المنهج =====
 const L = [
 { id: 'skel', icon: '🦴', title: 'هيكل صفحة الويب', desc: 'الوسوم، الفتح والإغلاق، وأجزاء الصفحة الأساسية', steps: [
-  { t: 'learn', h: 'ما هي HTML؟', body: `<p><b class="ltr">HTML</b> هي اللغة التي تُكتب بها صفحات الويب. نكتب المحتوى داخل <b>وسوم (tags)</b>، ولكل وسم غالبًا <b>وسم فتح</b> و<b>وسم إغلاق</b> فيه شرطة <code>/</code>:</p>
-    ${codeBlock('<p>هذه فقرة</p>')}
-    <p>وكل صفحة لها <b>هيكل ثابت</b>: رأس <code>head</code> فيه معلومات عن الصفحة لا تظهر داخلها، وجسم <code>body</code> فيه كل ما يراه الزائر.</p>
-    ${codeBlock('<!DOCTYPE html>\n<html lang="ar" dir="rtl">\n<head>\n  <meta charset="UTF-8">\n  <title>صفحتي</title>\n</head>\n<body>\n  <h1>مرحبًا بكم</h1>\n</body>\n</html>')}
-    <div class="tip">🔤 <code>meta charset="UTF-8"</code> تجعل الحروف العربية تظهر صحيحة، و<code>dir="rtl"</code> تجعل الصفحة تبدأ من اليمين.</div>` },
+  { t: 'learn', h: 'ما هو الوسم (Tag)؟', body: `<p><b class="ltr">HTML</b> هي اللغة التي تُكتب بها صفحات الويب. كل شيء في الصفحة نضعه داخل <b>وسم</b>، والوسم مثل <b>علبة</b>: نفتحها، ونضع فيها المحتوى، ثم نغلقها.</p>
+    <div class="anat">
+      <div class="pc open">&lt;p&gt;</div><div class="pc cont">هذه فقرة</div><div class="pc close">&lt;/p&gt;</div>
+      <div class="lb open">⬆️ <b>وسم الفتح</b><br>اسم الوسم بين <span class="ltr">&lt; &gt;</span></div>
+      <div class="lb cont">⬆️ <b>المحتوى</b><br>هذا ما يظهر في الصفحة</div>
+      <div class="lb close">⬆️ <b>وسم الإغلاق</b><br>نفس الاسم مع شرطة <b class="ltr">/</b></div>
+    </div>
+    <p>اسم الوسم يخبر المتصفح <b>نوع</b> المحتوى:</p>
+    <div class="tagrows">
+      <div><code>&lt;h1&gt;مدرستي&lt;/h1&gt;</code><span>←</span><b style="font-size:24px">مدرستي</b><small>عنوان كبير</small></div>
+      <div><code>&lt;p&gt;أحب البرمجة&lt;/p&gt;</code><span>←</span><span>أحب البرمجة</span><small>فقرة نص</small></div>
+      <div><code>&lt;strong&gt;مهم&lt;/strong&gt;</code><span>←</span><strong>مهم</strong><small>نص عريض</small></div>
+    </div>
+    <div class="warn">⚠️ إذا نسيت وسم الإغلاق أو الشرطة <code>/</code> لا يعرف المتصفح أين ينتهي المحتوى، فتتخرّب الصفحة.</div>` },
+  { t: 'learn', h: 'هيكل صفحة الويب', body: `<p>كل صفحة ويب تتكوّن من <b>علبة كبيرة</b> <code>html</code> وداخلها علبتان: <b class="c-head">الرأس head</b> و<b class="c-body">الجسم body</b>. انظر أين يظهر كل جزء في المتصفح:</p>
+    <div class="struct">
+      <div class="boxes">
+        <div class="bx html"><span class="bt">&lt;html&gt; الصفحة كلها</span>
+          <div class="bx head"><span class="bt">&lt;head&gt; الرأس: معلومات عن الصفحة</span>
+            <div class="ln">&lt;meta charset="UTF-8"&gt; <small>الحروف العربية صحيحة</small></div>
+            <div class="ln">&lt;title&gt;صفحتي&lt;/title&gt; <i class="n1">1</i></div></div>
+          <div class="bx body"><span class="bt">&lt;body&gt; الجسم: ما يراه الزائر</span>
+            <div class="ln">&lt;h1&gt;مرحبًا بكم&lt;/h1&gt; <i class="n2">2</i></div></div>
+        </div>
+      </div>
+      <div class="browser">
+        <div class="tabbar"><span class="btab">صفحتي <i class="n1">1</i></span></div>
+        <div class="addr ltr">📄 index.html</div>
+        <div class="page"><h1>مرحبًا بكم <i class="n2">2</i></h1></div>
+      </div>
+    </div>
+    <ul class="keys"><li><i class="n1">1</i> ما نكتبه في <code>&lt;title&gt;</code> داخل <b class="c-head">head</b> يظهر <b>على تبويب المتصفح</b> فقط.</li>
+      <li><i class="n2">2</i> ما نكتبه داخل <b class="c-body">body</b> يظهر <b>داخل الصفحة</b> للزائر.</li></ul>
+    <p>وهذا هو الكود نفسه، ملوّنًا بنفس الألوان:</p>
+    <pre class="code"><span class="c">&lt;!DOCTYPE html&gt;          ← سطر البداية: «هذه صفحة HTML»</span>
+<span class="t">&lt;html lang="ar" dir="rtl"&gt;</span>
+<span class="r-head">&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;title&gt;صفحتي&lt;/title&gt;
+&lt;/head&gt;</span>
+<span class="r-body">&lt;body&gt;
+  &lt;h1&gt;مرحبًا بكم&lt;/h1&gt;
+&lt;/body&gt;</span>
+<span class="t">&lt;/html&gt;</span></pre>
+    <div class="tip">🔤 <code>lang="ar"</code> تعني أن لغة الصفحة عربية، و<code>dir="rtl"</code> تجعل الصفحة تبدأ من اليمين.</div>` },
   { t: 'order', h: 'رتّب هيكل الصفحة', lines: ['<!DOCTYPE html>', '<html lang="ar" dir="rtl">', '<head>', '<meta charset="UTF-8">', '<title>صفحتي</title>', '</head>', '<body>', '<h1>مرحبًا</h1>', '</body>', '</html>'] },
   { t: 'quiz', q: 'أين نكتب المحتوى الذي يراه الزائر في الصفحة؟', opts: ['داخل <code>&lt;head&gt;</code>', 'داخل <code>&lt;body&gt;</code>', 'بعد <code>&lt;/html&gt;</code>'], a: 1, why: 'كل ما يظهر في الصفحة يكون داخل body، أما head فللمعلومات مثل العنوان والترميز.' },
   { t: 'quiz', q: 'العنوان المكتوب في <code>&lt;title&gt;</code> يظهر…', opts: ['في وسط الصفحة بخط كبير', 'على تبويب المتصفح في الأعلى', 'لا يظهر أبدًا'], a: 1, why: 'title يظهر على تبويب المتصفح وفي نتائج البحث.' },
+  { t: 'learn', h: '⌨️ كيف أكتب رموز الكود؟', body: `<p>قبل أن تكتب بنفسك تعرّف على الرموز التي يحتاجها كل وسم: <code>&lt;</code> و<code>&gt;</code> و<code>/</code>، وأحيانًا <code>"</code> و<code>=</code>.</p>
+    <h3>1️⃣ غيّر لغة الكيبورد إلى الإنجليزي</h3>
+    <p>اضغط <kbd>Alt</kbd> + <kbd>Shift</kbd> معًا (أو <kbd>⊞ Win</kbd> + <kbd>مسافة</kbd>)، وتأكد أن أسفل الشاشة يُظهر <b>ENG</b> وليس <b>عربي</b>. الكود يُكتب دائمًا بالإنجليزي، أما النص الذي يظهر للزائر فتكتبه بالعربي.</p>
+    <div class="lang"><span class="ltr">ENG</span> ← الكود &nbsp;&nbsp;|&nbsp;&nbsp; <span>عربي</span> ← النص داخل الوسم</div>
+    <h3>2️⃣ أين الرموز في الكيبورد؟</h3>
+    <p>الأزرار <span class="hlk">الملوّنة</span> هي التي تحتاجها. الأزرار <span class="hlk s">البرتقالية</span> هي <kbd>Shift</kbd>: اضغطه <b>مع</b> الزر ولا تتركه.</p>
+    ${KEYBOARD}${SYMS}
+    <h3>3️⃣ جرّب: اكتب وسمًا كاملًا خطوة بخطوة</h3>
+    <ol class="type-steps"><li><kbd>Shift</kbd> + <b class="ak">و</b> ← <code>&lt;</code></li><li>حرف <kbd>p</kbd> ← <code>&lt;p</code></li><li><kbd>Shift</kbd> + <b class="ak">ز</b> ← <code>&lt;p&gt;</code></li>
+      <li><kbd>Alt</kbd> + <kbd>Shift</kbd> للعربي واكتب: <b>مرحبًا</b>، ثم <kbd>Alt</kbd> + <kbd>Shift</kbd> للإنجليزي</li><li><kbd>Shift</kbd> + <b class="ak">و</b>، ثم زر <b class="ak">ظ</b>، ثم <kbd>p</kbd>، ثم <kbd>Shift</kbd> + <b class="ak">ز</b> ← <code>&lt;/p&gt;</code></li></ol>
+    <div class="tip">💡 داخل المحرّر في هذا التطبيق اضغط <kbd>Tab</kbd> لتُزيح السطر إلى الداخل، وستجد زر «⌨️ كيف أكتب…» فوق المحرّر إذا نسيت مكان أي رمز.</div>` },
   { t: 'type', h: 'اكتب أول صفحة بنفسك', task: 'اكتب هيكل صفحة كاملًا عنوانها في التبويب <b>صفحتي الأولى</b>، وفي جسمها عنوان <code>h1</code> بأي نص.', start: '',
     checks: [...SKEL, ['<code>&lt;title&gt;صفحتي الأولى&lt;/title&gt;</code>', raw(/<title>\s*صفحتي الأولى\s*<\/title>/)], ['عنوان <code>h1</code> مغلق داخل body', c => closed('h1')(c) && /<body\b[^>]*>[\s\S]*<h1\b[\s\S]*<\/body>/i.test(c)]] },
 ] },
@@ -276,32 +397,44 @@ const L = [
   { t: 'quiz', q: 'فتحتَ ملفك فظهر الكود كما هو مثل النص. ما السبب الأرجح؟', opts: ['المتصفح معطّل', 'الملف محفوظ باسم index.html.txt', 'نسيت وسم title'], a: 1, why: 'Notepad أضاف .txt لأن نوع الحفظ لم يكن «كل الملفات».' },
   { t: 'quiz', q: 'ظهرت الحروف العربية رموزًا غريبة. ما الحل؟', opts: ['أكتب بالإنجليزي فقط', 'أضيف meta charset="UTF-8" وأحفظ بترميز UTF-8', 'أغيّر اسم الملف'], a: 1, why: 'الترميز UTF-8 يدعم العربية.' },
   { t: 'check', h: '✋ مهمة عملية على جهازك', items: ['أنشأت مجلدًا باسمي بالإنجليزية وداخله مجلد images', 'وضعت صورة واحدة على الأقل في images باسم إنجليزي بلا مسافات', 'حفظت index.html من Notepad بنوع «كل الملفات» وترميز UTF-8', 'فتحت الصفحة في المتصفح وظهرت الصورة بمسار images/…'] },
+  { t: 'learn', h: '💾 مشروعك = ملف ZIP', body: `<p>كل ما بنيته في مشروع «بلدي البحرين» محفوظ في هذا الجهاز فقط. لتكمل من جهاز آخر (في البيت مثلًا) احفظه في ملف <code>ZIP</code>:</p>
+    <ol><li>في مشروعك اضغط <b>💾 حفظ مشروعي</b>، فيُنزَّل ملف مثل <code>AliSite.zip</code> في مجلد <b>التنزيلات Downloads</b>.</li>
+    <li>احفظ الملف في <b>OneDrive</b> أو أرسله لنفسك في <b>Teams</b> بحسابك المدرسي.</li>
+    <li>في البيت افتح التطبيق، وادخل مشروعك، واضغط <b>📂 فتح مشروع محفوظ</b> واختر الملف، فتكمل من حيث توقفت.</li></ol>
+    <div class="tip">📁 داخل الملف مجلد موقعك الحقيقي: <code>index.html</code> و<code>pages</code> و<code>images</code>، ويمكنك فتحه وتعديله في Notepad أيضًا.</div>` },
+  { t: 'proj', save: true, h: '💾 احفظ مشروعك', files: ['index.html', 'pages/landmarks.html'], task: 'اضغط <b>💾 حفظ مشروعي</b> لتنزيل مجلد موقعك في ملف ZIP.', checks: [['حفظت مشروعك في ملف ZIP', P => !!P.savedAt]] },
+  { t: 'check', h: '✋ عدّل موقعك في Notepad', items: ['استخرجت الملف: زر الفأرة الأيمن على ملف ZIP ← <b>استخراج الكل Extract All</b>', 'فتحت <code>index.html</code> بـ Notepad (زر أيمن ← فتح باستخدام ← Notepad) وأضفت جملة جديدة', 'حفظت بـ <code>Ctrl + S</code> وفتحت الصفحة في المتصفح ورأيت الجملة وكل الصور ظاهرة', 'ضغطت المجلد إلى ZIP من جديد وفتحته في التطبيق بزر «📂 فتح مشروع محفوظ» (اختياري)'] },
 ] },
-{ id: 'project', icon: '🚀', title: 'مشروعي: صفحتي الخاصة', desc: 'اختر موضوعك وابنِ صفحة كاملة بكل ما تعلّمته', steps: [
-  { t: 'topic', h: 'اختر موضوع صفحتك', topics: [['🙋', 'صفحتي الشخصية', 'من أنا، هواياتي، أحلامي (بلا صور شخصية أو معلومات خاصة)'], ['⚽', 'هوايتي', 'رياضة أو لعبة أو هواية تحبها'], ['🏫', 'مدرستي', 'أنشطة المدرسة ونواديها ومرافقها'], ['🇧🇭', 'بلدي البحرين', 'معالم وتراث وأكلات بحرينية']] },
-  { t: 'type', project: true, h: 'ابنِ صفحتك', task: 'ابنِ صفحتك عن موضوعك. استعمل الصور الموجودة في مجلد images بالأسفل (في جهازك ستضع صورك أنت بنفس الطريقة). أكمل كل الشروط ثم انسخ الكود إلى Notepad.', fs: { 'images/photo1.png': IMG.p1, 'images/photo2.png': IMG.p2, 'images/photo3.png': IMG.p3 },
-    start: '<!DOCTYPE html>\n<html lang="ar" dir="rtl">\n<head>\n  <meta charset="UTF-8">\n  <title></title>\n</head>\n<body>\n\n</body>\n</html>',
-    checks: [...SKEL, ['عنوان التبويب title غير فارغ', raw(/<title>\s*\S[\s\S]*?<\/title>/i)], ['عنوان <code>h1</code>', closed('h1')], ['عنوانان فرعيان <code>h2</code>', c => nTag('h2', 2)(c) && closed('h2')(c)], ['فقرتان <code>p</code> على الأقل', c => nTag('p', 2)(c) && closed('p')(c)], ['قائمة <code>ul</code> أو <code>ol</code>', c => closed('ul')(c) || closed('ol')(c)], ['صورتان تظهران بمسار <code>images/</code>', (c, s) => nTag('img', 2)(c) && imgsOk(c, s.fs, 'index.html')], ['كل صورة لها <code>alt</code>', c => { const t = c.match(/<img\b[^>]*>/gi) || []; return t.length > 0 && t.every(x => /\balt\s*=\s*["'][^"']+["']/i.test(x)); }], ['رابط <code>a</code> بـ <code>href</code>', raw(/<a\b[^>]*href\s*=\s*["'][^"']+["'][^>]*>[\s\S]*?<\/a>/i)], ['تنسيق <code>style</code> في 3 وسوم على الأقل', c => count(c, /<\w+\b[^>]*\bstyle\s*=\s*["'][^"']+["']/gi) >= 3]] },
-  { t: 'check', h: '✋ انقلها إلى جهازك', items: ['نسخت الكود بزر «📋 نسخ الكود» ولصقته في Notepad', 'حفظته باسم index.html داخل مجلد مشروعي (كل الملفات، UTF-8)', 'غيّرت أسماء الصور في الكود لتطابق صوري في مجلد images', 'فتحت الصفحة في المتصفح وكل الصور ظاهرة'] },
+{ id: 'project', icon: '🚀', title: 'مشروعي: موقع بلدي البحرين', desc: 'أكمل موقعك كاملًا وصدّره ملفًا مستقلًا', steps: [
+  { t: 'learn', h: '🇧🇭 موقعك جاهز تقريبًا!', body: `<p>بنيتَ موقعك قطعةً قطعة بعد كل درس. الآن راجعه كاملًا حتى تتحقق كل الشروط، ثم صدّر النسخة النهائية.</p>
+    <div class="tree">📁 AliSite
+ ├─ 📄 index.html          ← الرئيسية: عن البحرين، حقائق، صورة، مصدر
+ ├─ 📁 pages
+ │   └─ 📄 landmarks.html  ← معالم البحرين: صور ورابط عودة
+ └─ 📁 images
+     └─ 🖼️ …</div>
+    <div class="tip">💡 أضف لمستك: لون جديد، صورة أخرى، معلومة إضافية… المهم أن تبقى كل الشروط ✅.</div>` },
+  { t: 'proj', final: true, h: '🏁 النسخة النهائية', files: ['index.html', 'pages/landmarks.html'], task: 'تأكد أن كل شروط موقعك ✅ ثم اضغط <b>💾 حفظ مشروعي</b> لتصدير النسخة النهائية.' },
 ] },
-{ id: 'send', icon: '📤', title: 'التسليم عبر Teams', desc: 'اضغط المجلد ZIP وأرسله لمعلمك مع الصور', steps: [
-  { t: 'learn', h: 'لماذا نرسل المجلد كله؟', body: `<p>ملف <code>index.html</code> وحده <b>لا يحتوي الصور</b>، بل يشير إليها فقط. لو أرسلته وحده ستظهر الصور مكسورة عند المعلّم. لذلك نرسل <b>المجلد كاملًا</b> مضغوطًا في ملف واحد <code>ZIP</code>:</p>
-    <div class="tree">📦 AliPage.zip
- └─ 📁 AliPage
+{ id: 'send', icon: '📤', title: 'التسليم عبر Teams', desc: 'أرسل ملف ZIP لموقعك لمعلّمك مع الصور', steps: [
+  { t: 'learn', h: 'لماذا نرسل المجلد كله؟', body: `<p>ملف <code>index.html</code> وحده <b>لا يحتوي الصور</b> ولا الصفحة الثانية، بل يشير إليها فقط. لو أرسلته وحده ستظهر الصور مكسورة والروابط لا تعمل عند المعلّم. لذلك نرسل <b>المجلد كاملًا</b> مضغوطًا في ملف واحد <code>ZIP</code>:</p>
+    <div class="tree">📦 AliSite.zip
+ └─ 📁 AliSite
      ├─ 📄 index.html
+     ├─ 📁 pages
+     │   └─ 📄 landmarks.html
      └─ 📁 images
-         ├─ 🖼️ photo1.jpg
-         └─ 🖼️ photo2.jpg</div>
-    <div class="tip">✅ ولأن مساراتك نسبية مثل <code>images/photo1.jpg</code>، ستظهر الصور على أي جهاز يفتح المجلد.</div>` },
-  { t: 'learn', h: 'اضغط وأرسل', body: `<ol>
-    <li><b>فحص أخير</b>: افتح <code>index.html</code> وتأكد أن كل الصور ظاهرة.</li>
-    <li>زر الفأرة الأيمن على مجلد <code>AliPage</code> ← <b>ضغط إلى ملف ZIP</b> (Compress to ZIP file)<br><small>في Windows 10: إرسال إلى Send to ← مجلد مضغوط Compressed (zipped) folder</small></li>
-    <li>افتح <b>Microsoft Teams</b> ← محادثة معلّمك.</li>
-    <li>اضغط 📎 <b>إرفاق</b> ← <b>تحميل من جهاز الكمبيوتر</b> ← اختر <code>AliPage.zip</code></li>
-    <li>اكتب: «السلام عليكم أستاذ، هذه صفحتي» ثم <b>إرسال</b>.</li></ol>` },
-  { t: 'quiz', q: 'أرسل زميلك ملف <code>index.html</code> وحده. ماذا سيرى المعلّم؟', opts: ['الصفحة كاملة مع الصور', 'الصفحة بلا صور (صور مكسورة)', 'لن يفتح الملف'], a: 1, why: 'الصور ملفات منفصلة لم تُرسل.' },
-  { t: 'quiz', q: 'أي مسار سيعمل عند المعلّم بعد فك الضغط؟', opts: ['C:\\Users\\Ali\\Desktop\\AliPage\\images\\photo1.jpg', 'images/photo1.jpg', 'file:///C:/Users/Ali/photo1.jpg'], a: 1, code: true, why: 'المسار النسبي يبدأ من مكان الصفحة، فيعمل على أي جهاز.' },
-  { t: 'check', h: '✋ التسليم', items: ['ضغطت مجلد مشروعي إلى ملف ZIP', 'أرسلت ملف ZIP لمعلّمي في Teams'] },
+         └─ 🖼️ …</div>
+    <div class="tip">✅ ولأن مساراتك نسبية مثل <code>images/flag.svg</code> و<code>../index.html</code>، سيعمل الموقع على أي جهاز يفتح المجلد.</div>` },
+  { t: 'learn', h: 'أرسل', body: `<ol>
+    <li><b>فحص أخير</b>: استخرج ملف ZIP وافتح <code>index.html</code>، وتأكد أن الصور ظاهرة والرابط إلى صفحة المعالم يعمل.</li>
+    <li>افتح <b>Microsoft Teams</b> ← محادثة معلّمك (أو الواجب في فريق الصف).</li>
+    <li>اضغط 📎 <b>إرفاق</b> ← <b>تحميل من جهاز الكمبيوتر</b> ← اختر <code>AliSite.zip</code> من مجلد التنزيلات.</li>
+    <li>اكتب: «السلام عليكم أستاذ، هذا موقعي بلدي البحرين» ثم <b>إرسال</b>.</li></ol>
+    <div class="tip">إن عدّلت موقعك في Notepad: زر أيمن على المجلد ← <b>ضغط إلى ملف ZIP</b> (Compress to ZIP file) وأرسل الملف الجديد.</div>` },
+  { t: 'quiz', q: 'أرسل زميلك ملف <code>index.html</code> وحده. ماذا سيرى المعلّم؟', opts: ['الموقع كاملًا مع الصور', 'الصفحة بلا صور، ورابط المعالم لا يعمل', 'لن يفتح الملف'], a: 1, why: 'الصور وصفحة المعالم ملفات منفصلة لم تُرسل.' },
+  { t: 'quiz', q: 'أي مسار سيعمل عند المعلّم بعد فك الضغط؟', opts: ['C:\\Users\\Ali\\Desktop\\AliSite\\images\\flag.svg', 'images/flag.svg', 'file:///C:/Users/Ali/flag.svg'], a: 1, code: true, why: 'المسار النسبي يبدأ من مكان الصفحة، فيعمل على أي جهاز.' },
+  { t: 'check', h: '✋ التسليم', items: ['معي ملف ZIP للنسخة النهائية من موقعي', 'أرسلت ملف ZIP لمعلّمي في Teams'] },
 ] },
 ];
 
@@ -315,14 +448,182 @@ if (DEMO) ST.name = 'زائر (وضع العرض)';
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e) {} };
 const unlocked = i => DEMO || i === 0 || ST.done[L[i - 1].id];
 
+
+// ===== مشروع «بلدي البحرين»: محطة بعد كل درس حتى يكتمل موقع من صفحتين =====
+const pf = (P, f) => P.files[f] || '';
+const on = (f, chk) => P => chk(pf(P, f), P);
+const allAlt = c => { const t = c.match(/<img\b[^>]*>/gi) || []; return t.length > 0 && t.every(x => /\balt\s*=\s*["'][^"']+["']/i.test(x)); };
+const SKELF = f => SKEL.map(([l, c]) => [l + ` <small class="ltr">(${f})</small>`, on(f, c)]);
+const IX = 'index.html', LM = 'pages/landmarks.html';
+const MS = {
+  skel: { h: '🏗️ محطة المشروع 1: أساس موقعي', files: [IX], task: 'سنبني معًا موقع <b>«بلدي البحرين»</b> قطعةً بعد كل درس. اكتب اسم مجلد موقعك بالإنجليزية، ثم اكتب في <code>index.html</code> هيكل الصفحة، وعنوان التبويب فيه كلمة «البحرين»، وعنوانًا رئيسيًا <code>h1</code>.',
+    checks: [['اسم المجلد بالإنجليزية بلا مسافات، مثل <code>AliSite</code>', P => /^[A-Za-z][A-Za-z0-9-]{2,20}$/.test(P.folder || '')], ...SKELF(IX), ['عنوان التبويب فيه «البحرين»', on(IX, raw(/<title>[^<]*البحرين[^<]*<\/title>/))], ['عنوان رئيسي <code>h1</code>', on(IX, closed('h1'))]] },
+  text: { h: '✍️ محطة المشروع 2: عن بلدي', files: [IX], task: 'أضف إلى الصفحة الرئيسية عنوانًا فرعيًا <code>h2</code> مثل «عن البحرين»، وتحته <b>فقرتين</b> على الأقل، واجعل كلمة مهمة عريضة بـ <code>strong</code>. استعن ببطاقة المعلومات.',
+    checks: [['عنوان فرعي <code>h2</code>', on(IX, closed('h2'))], ['فقرتان <code>p</code> على الأقل', on(IX, c => nTag('p', 2)(c) && closed('p')(c))], ['كلمة عريضة <code>strong</code>', on(IX, closed('strong'))]] },
+  lists: { h: '📋 محطة المشروع 3: حقائق سريعة', files: [IX], task: 'أضف عنوانًا <code>h2</code> «حقائق سريعة»، وتحته قائمة <code>ul</code> فيها <b>4 حقائق</b> على الأقل عن البحرين.',
+    checks: [['عنوانان فرعيان <code>h2</code>', on(IX, c => nTag('h2', 2)(c) && closed('h2')(c))], ['قائمة <code>ul</code> مغلقة', on(IX, closed('ul'))], ['4 عناصر <code>li</code> على الأقل', on(IX, c => nTag('li', 4)(c) && closed('li')(c))]] },
+  attr: { h: '🎨 محطة المشروع 4: ألوان بلدي', files: [IX], task: 'لوّن موقعك بألوان علم البحرين: خلفية لـ <code>body</code>، والعنوان <code>h1</code> في الوسط وبلون أحمر مثل <code>#ce1126</code>، و<b>3 وسوم منسّقة</b> على الأقل.',
+    checks: [['خلفية <code>body</code>: <code>background-color</code>', on(IX, raw(/<body\b[^>]*style\s*=\s*["'][^"']*background-color\s*:/i))], ['<code>h1</code> في الوسط', on(IX, raw(/<h1\b[^>]*style\s*=\s*["'][^"']*text-align\s*:\s*center/i))], ['<code>h1</code> بلون <code>color</code>', on(IX, raw(/<h1\b[^>]*style\s*=\s*["'](?:[^"']*;)?\s*color\s*:/i))], ['3 وسوم فيها <code>style</code>', on(IX, c => count(c, /<\w+\b[^>]*\bstyle\s*=\s*["'][^"']+["']/gi) >= 3)]] },
+  links: { h: '🔗 محطة المشروع 5: مصدر معلوماتي', files: [IX], task: 'أضف في آخر الصفحة سطرًا «المصدر:» فيه رابط <code>a</code> إلى موقع أخذت منه معلوماتك، يفتح في تبويب جديد.',
+    checks: [['رابط <code>a</code> إلى موقع <code>https://…</code>', on(IX, raw(/<a\b[^>]*href\s*=\s*["']https?:\/\/[^"']+["'][^>]*>[\s\S]*?<\/a>/i))], ['يفتح في تبويب جديد <code>target="_blank"</code>', on(IX, raw(/<a\b[^>]*target\s*=\s*["']_blank["']/i))]] },
+  img: { h: '🖼️ محطة المشروع 6: صورة من بلدي', files: [IX], task: 'أضف إلى مجلد <code>images</code> صورة واحدة على الأقل (من جهازك أو من «🎁 صور جاهزة»)، ثم ضعها في الصفحة الرئيسية بمسار <code>images/…</code> مع <code>alt</code>.',
+    checks: [['صورة في مجلد <code>images</code>', P => Object.keys(P.imgs).length > 0], ['الصور ظاهرة في الرئيسية', P => imgsOk(pf(P, IX), P.imgs, IX)], ['كل صورة لها <code>alt</code>', on(IX, allAlt)]] },
+  path: { h: '📁 محطة المشروع 7: صفحة «معالم البحرين»', files: [IX, LM], task: 'أنشئ الصفحة الثانية <code>pages/landmarks.html</code> (داخل مجلد <code>pages</code>): هيكل كامل، وعنوان <code>h1</code> «معالم البحرين»، و<b>صورتان</b> بمسار <code>../images/…</code>، ورابط عودة إلى <code>../index.html</code>. ثم أضف في الرئيسية رابطًا إلى <code>pages/landmarks.html</code>.',
+    checks: [...SKELF(LM), ['عنوان <code>h1</code> في صفحة المعالم', on(LM, closed('h1'))], ['صورتان ظاهرتان في صفحة المعالم', P => nTag('img', 2)(pf(P, LM)) && imgsOk(pf(P, LM), P.imgs, LM)], ['كل صورة في صفحة المعالم لها <code>alt</code>', on(LM, allAlt)], ['رابط العودة <code>../index.html</code>', on(LM, raw(/<a\b[^>]*href\s*=\s*["']\.\.\/index\.html["']/i))], ['رابط في الرئيسية إلى <code>pages/landmarks.html</code>', on(IX, raw(/<a\b[^>]*href\s*=\s*["'](?:\.\/)?pages\/landmarks\.html["']/i))]] },
+};
+Object.entries(MS).forEach(([id, m]) => L.find(l => l.id === id).steps.push({ t: 'proj', ...m }));
+const ALLCHK = Object.values(MS).flatMap(m => m.checks);
+L.find(l => l.id === 'project').steps.find(x => x.final).checks = [...ALLCHK, ['صدّرت النسخة النهائية بعد آخر تعديل', P => !!P.savedAt && P.savedAt >= (P.editedAt || 0)]];
+
+const FACTS = `<details class="facts"><summary>📚 بطاقة معلومات عن البحرين</summary><ul>
+  <li>الاسم الرسمي: <b>مملكة البحرين</b>، وعاصمتها <b>المنامة</b>.</li>
+  <li>أرخبيل من <b>33 جزيرة طبيعية</b> في الخليج العربي، أكبرها جزيرة البحرين.</li>
+  <li>العملة: <b>الدينار البحريني</b>. واليوم الوطني: <b>16 ديسمبر</b>.</li>
+  <li>اشتهرت قديمًا بـ<b>الغوص على اللؤلؤ</b>، وكان اسمها في التاريخ القديم <b>دلمون</b>.</li>
+  <li>علم البحرين أحمر وأبيض، بينهما <b>5 مثلثات</b> بيضاء.</li>
+  <li>من معالمها: <b>قلعة البحرين</b> (من مواقع التراث العالمي)، و<b>شجرة الحياة</b>، و<b>باب البحرين</b>، و<b>مسجد أحمد الفاتح</b>، و<b>متحف البحرين الوطني</b>، و<b>طريق اللؤلؤ</b>.</li></ul>
+  <p class="muted">اكتب المعلومات بأسلوبك، ولا تنسَ ذكر المصدر.</p></details>`;
+// صور جاهزة (رسوم توضيحية) لمن لا يملك صورًا
+const FLAG = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="450" height="300" viewBox="0 0 150 100"><rect width="150" height="100" fill="#ce1126"/><polygon fill="#fff" points="0,0 25,0 40,10 25,20 40,30 25,40 40,50 25,60 40,70 25,80 40,90 25,100 0,100"/></svg>');
+const READY = { 'images/flag.svg': FLAG, 'images/bahrain-fort.svg': pic('#b45309', '🏰', 'Bahrain Fort'), 'images/tree-of-life.svg': pic('#15803d', '🌳', 'Tree of Life'), 'images/al-fateh-mosque.svg': pic('#0e7490', '🕌', 'Al Fateh Mosque'), 'images/pearl.svg': pic('#7c3aed', '🦪', 'Pearl Diving'), 'images/dhow.svg': pic('#1d4ed8', '⛵', 'Dhow'), 'images/palm.svg': pic('#ca8a04', '🌴', 'Palm Tree') };
+
+// التخزين: النصوص في localStorage والصور في IndexedDB (تبقى على هذا الجهاز فقط)
+const PKEY = KEY + '-project';
+let PJ = { folder: '', files: {}, imgs: {} };
+const idb = (mode, fn) => new Promise((res, rej) => { const r = indexedDB.open('abusaiba-webdev', 1); r.onupgradeneeded = () => r.result.createObjectStore('img'); r.onerror = () => rej(r.error);
+  r.onsuccess = () => { const t = r.result.transaction('img', mode), q = fn(t.objectStore('img')); t.oncomplete = () => res(q && q.result); t.onerror = () => rej(t.error); }; });
+async function loadProj() {
+  try { PJ = { ...PJ, ...JSON.parse(localStorage.getItem(PKEY)) }; } catch (e) {}
+  PJ.files = PJ.files || {}; PJ.imgs = {};
+  try { PJ.imgs = (await idb('readonly', s => s.get(PKEY))) || {}; } catch (e) {}
+}
+function saveProj(imgs) {
+  PJ.editedAt = Date.now();
+  try { const { imgs: _, ...txt } = PJ; localStorage.setItem(PKEY, JSON.stringify(txt)); } catch (e) {}
+  if (imgs) idb('readwrite', s => s.put(PJ.imgs, PKEY)).catch(() => toastMsg('⚠️ تعذّر حفظ الصور في هذا المتصفح. احفظ مشروعك ZIP.'));
+}
+const toastMsg = t => { const m = $('#msg'); if (m) { m.className = 'msg bad'; m.textContent = t; } else alert(t); };
+
+// ZIP بلا ضغط (يفتحه Windows مباشرة) + قراءة ZIP (مضغوط أو لا)
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return b => { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = t[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }; })();
+function makeZip(entries) {
+  const enc = new TextEncoder(), parts = [], cen = []; let off = 0;
+  const d = new Date(), tm = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1), dt = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+  for (const e of entries) {
+    const nm = enc.encode(e.name), crc = CRC(e.data), n = e.data.length, h = new DataView(new ArrayBuffer(30)), c = new DataView(new ArrayBuffer(46));
+    [[0, 0x04034b50, 4], [4, 20], [6, 0x0800], [10, tm], [12, dt], [14, crc, 4], [18, n, 4], [22, n, 4], [26, nm.length]].forEach(([o, v, z]) => z ? h.setUint32(o, v, true) : h.setUint16(o, v, true));
+    [[0, 0x02014b50, 4], [4, 20], [6, 20], [8, 0x0800], [12, tm], [14, dt], [16, crc, 4], [20, n, 4], [24, n, 4], [28, nm.length], [42, off, 4]].forEach(([o, v, z]) => z ? c.setUint32(o, v, true) : c.setUint16(o, v, true));
+    parts.push(new Uint8Array(h.buffer), nm, e.data); cen.push(new Uint8Array(c.buffer), nm); off += 30 + nm.length + n;
+  }
+  const size = cen.reduce((a, x) => a + x.length, 0), end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true); end.setUint16(8, entries.length, true); end.setUint16(10, entries.length, true); end.setUint32(12, size, true); end.setUint32(16, off, true);
+  return new Blob([...parts, ...cen, new Uint8Array(end.buffer)], { type: 'application/zip' });
+}
+async function readZip(buf) {
+  const v = new DataView(buf), u = new Uint8Array(buf), dec = new TextDecoder(), out = {};
+  let e = buf.byteLength - 22; while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw new Error('هذا ليس ملف ZIP');
+  let p = v.getUint32(e + 16, true);
+  for (let i = v.getUint16(e + 10, true); i > 0; i--) {
+    const method = v.getUint16(p + 10, true), size = v.getUint32(p + 20, true), nl = v.getUint16(p + 28, true), lo = v.getUint32(p + 42, true);
+    const name = dec.decode(u.subarray(p + 46, p + 46 + nl)).replace(/\\/g, '/'); p += 46 + nl + v.getUint16(p + 30, true) + v.getUint16(p + 32, true);
+    if (name.endsWith('/')) continue;
+    const ds = lo + 30 + v.getUint16(lo + 26, true) + v.getUint16(lo + 28, true); let data = u.slice(ds, ds + size);
+    if (method === 8) data = new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+    else if (method !== 0) continue;
+    out[name] = data;
+  }
+  return out;
+}
+const MIME = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', svg: 'image/svg+xml', webp: 'image/webp' };
+const dataToBytes = d => { const [h, b] = d.split(','); return /;base64/.test(h) ? Uint8Array.from(atob(b), c => c.charCodeAt(0)) : new TextEncoder().encode(decodeURIComponent(b)); };
+const bytesToData = (b, ext) => new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(new Blob([b], { type: MIME[ext] })); });
+function exportZip() {
+  if (!/^[A-Za-z][A-Za-z0-9-]{2,20}$/.test(PJ.folder || '')) return toastMsg('✘ اكتب اسم مجلد موقعك بالإنجليزية أولًا (مثل AliSite)');
+  const enc = new TextEncoder(), F = PJ.folder + '/', list = [];
+  for (const f of [IX, LM]) if (pf(PJ, f).trim()) list.push({ name: F + f, data: enc.encode(pf(PJ, f)) });
+  for (const [k, d] of Object.entries(PJ.imgs)) list.push({ name: F + k, data: dataToBytes(d) });
+  list.push({ name: F + '.abusaiba.json', data: enc.encode(JSON.stringify({ app: 'coder-web', done: ST.done })) });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(makeZip(list)); a.download = PJ.folder + '.zip'; document.body.append(a); a.click(); a.remove();
+  PJ.savedAt = Date.now(); try { const { imgs: _, ...txt } = PJ; localStorage.setItem(PKEY, JSON.stringify(txt)); } catch (e) {}
+}
+async function importZip(file) {
+  let z; try { z = await readZip(await file.arrayBuffer()); } catch (e) { return toastMsg('✘ تعذّر فتح الملف: ' + e.message); }
+  const names = Object.keys(z), root = names.length && names.every(n => n.split('/')[0] === names[0].split('/')[0] && n.includes('/')) ? names[0].split('/')[0] + '/' : '';
+  const get = n => z[root + n], files = {}, imgs = {};
+  if (!get(IX)) return toastMsg('✘ لم أجد index.html داخل الملف');
+  for (const f of [IX, LM]) if (get(f)) files[f] = new TextDecoder().decode(get(f));
+  for (const n of names) { const m = n.slice(root.length).match(/^images\/[^/]+\.(png|jpe?g|gif|svg|webp)$/i); if (m) imgs[n.slice(root.length)] = await bytesToData(z[n], m[1].toLowerCase()); }
+  try { const pr = JSON.parse(new TextDecoder().decode(get('.abusaiba.json'))); Object.assign(ST.done, pr.done || {}); save(); } catch (e) {}
+  PJ = { ...PJ, folder: root ? root.slice(0, -1) : PJ.folder, files, imgs, savedAt: Date.now() }; saveProj(true); PJ.savedAt = PJ.editedAt;
+  return true;
+}
+// تصغير صورة من الجهاز إلى JPEG خفيف
+const shrink = file => new Promise((res, rej) => { const im = new Image(); im.onload = () => { const k = Math.min(1, 900 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = im.width * k; c.height = im.height * k; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); res(c.toDataURL('image/jpeg', .85)); }; im.onerror = rej; im.src = URL.createObjectURL(file); });
+
+// مساحة عمل المشروع: تبويبات الملفات + الصور + المحرّر + المعاينة + الشروط
+function workspace(el, st, onOk) {
+  const tabs = st.files || [IX, ...(DEMO || ST.done.img || pf(PJ, LM) ? [LM] : [])];
+  let cur = tabs.includes(PJ.lastFile) ? PJ.lastFile : tabs[tabs.length - 1];
+  el.innerHTML = `<span class="tag">🇧🇭 مشروعي</span><h3>${st.h}</h3><p>${st.task}</p>${FACTS}${KBHELP}
+    <div class="pbar"><label>📁 اسم مجلد موقعك: <input id="pFolder" class="ltr" maxlength="21" placeholder="AliSite" value="${esc(PJ.folder || '')}"></label>
+      <span class="sp"></span><button class="btn ok" id="pSave">💾 حفظ مشروعي (ZIP)</button><label class="btn ghost" style="margin:0">📂 فتح مشروع محفوظ<input type="file" id="pOpen" accept=".zip" hidden></label></div>
+    <div class="files" id="pImgs"></div>
+    <div class="ftabs" id="pTabs"></div>
+    <div class="ed"><textarea id="code" spellcheck="false" placeholder="اكتب الكود هنا…"></textarea>
+    <div class="pv"><div class="bar2" id="pPath"></div><iframe id="pv" sandbox title="المعاينة"></iframe></div></div>
+    <ul class="checks" id="checks"></ul>
+    <div class="nav"><button class="btn org" id="chk">تحقّق ✔</button></div>`;
+  const ta = $('#code');
+  const drawImgs = () => {
+    $('#pImgs').innerHTML = `<b>🖼️ مجلد images:</b> ${Object.entries(PJ.imgs).map(([p, d]) => `<span><img src="${d}" alt=""> ${p} <button class="x" data-del="${esc(p)}" title="حذف">✕</button></span>`).join('') || '<i class="muted">فارغ</i>'}
+      <label class="btn ghost sm" style="margin:0">➕ صورة من جهازي<input type="file" id="pAdd" accept="image/*" hidden></label><button class="btn ghost sm" id="pReady">🎁 صور جاهزة</button>`;
+    el.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { if (confirm('حذف ' + b.dataset.del + '؟')) { delete PJ.imgs[b.dataset.del]; saveProj(true); drawImgs(); run(); } });
+    $('#pAdd').onchange = async e => { const f = e.target.files[0]; if (!f) return;
+      let n = prompt('اسم الصورة بالإنجليزية بلا مسافات (بدون امتداد):', f.name.replace(/\.[^.]+$/, '').toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '') || 'photo');
+      if (n === null) return; n = n.trim().toLowerCase();
+      if (!/^[a-z0-9][a-z0-9-]{0,30}$/.test(n)) return toastMsg('✘ الاسم بحروف إنجليزية صغيرة وأرقام و- فقط، بلا مسافات');
+      try { PJ.imgs['images/' + n + '.jpg'] = await shrink(f); saveProj(true); drawImgs(); run(); } catch (er) { toastMsg('✘ تعذّرت قراءة الصورة'); } };
+    $('#pReady').onclick = () => { Object.assign(PJ.imgs, READY); saveProj(true); drawImgs(); run(); };
+  };
+  const drawTabs = () => { $('#pTabs').innerHTML = tabs.map(f => `<button class="${f === cur ? 'on' : ''}" data-f="${f}">📄 ${f}</button>`).join('');
+    el.querySelectorAll('#pTabs button').forEach(b => b.onclick = () => { cur = b.dataset.f; PJ.lastFile = cur; load(); }); };
+  const load = () => { ta.value = pf(PJ, cur); drawTabs(); run(); };
+  const run = () => {
+    $('#pPath').textContent = '🌐 ' + (PJ.folder || 'MySite') + '/' + cur;
+    $('#pv').srcdoc = renderPreview(ta.value, PJ.imgs, cur);
+    const res = st.checks.map(([lbl, f]) => { let ok = false; try { ok = !!f(PJ); } catch (e) {} return [lbl, ok]; });
+    $('#checks').innerHTML = res.map(([lbl, ok]) => `<li class="${ok ? 'ok' : ''}">${lbl}</li>`).join('');
+    return res.every(r => r[1]);
+  };
+  let tm; ta.oninput = () => { PJ.files[cur] = ta.value; clearTimeout(tm); tm = setTimeout(() => { saveProj(); run(); }, 300); };
+  ta.onkeydown = e => { if (e.key === 'Tab') { e.preventDefault(); ta.setRangeText('  ', ta.selectionStart, ta.selectionEnd, 'end'); ta.oninput(); } };
+  $('#pFolder').oninput = e => { PJ.folder = e.target.value.trim(); saveProj(); run(); };
+  $('#pSave').onclick = () => { exportZip(); run(); if (onOk && run()) onOk(); };
+  $('#pOpen').onchange = async e => { const f = e.target.files[0]; if (f && await importZip(f)) workspace(el, st, onOk); };
+  $('#chk').onclick = () => run() ? onOk && onOk() : toastMsg('✘ أكمل الشروط التي لم تتحقق ⬜');
+  drawImgs(); load();
+  if (run() && onOk) onOk(true);
+}
+// شاشة «مشروعي» من الصفحة الرئيسية: كل المحطات المفتوحة حتى الآن
+function project() {
+  const ids = Object.keys(MS).filter(id => DEMO || ST.done[id] || L.findIndex(l => l.id === id) <= L.findIndex(l => !ST.done[l.id]));
+  const checks = ids.flatMap(id => MS[id].checks);
+  $('#app').innerHTML = `<div class="top"><button class="btn ghost" id="back">→ الدروس</button><h2>🇧🇭 مشروعي: موقع بلدي البحرين</h2></div><div class="card step" id="step"></div><div class="nav"><span class="msg" id="msg"></span></div>`;
+  $('#back').onclick = home;
+  workspace($('#step'), { h: `المحطات المفتوحة: ${ids.length} من ${Object.keys(MS).length}`, task: 'عدّل موقعك بحرية. تظهر هنا شروط المحطات التي وصلت إليها.', checks }, null);
+}
+
 // ===== الشاشات =====
 function home() {
   if (!ST.name) return welcome();
   $('#who').textContent = '👤 ' + ST.name;
   const n = L.filter(l => ST.done[l.id]).length, cur = L.findIndex(l => !ST.done[l.id]);
   $('#app').innerHTML = `<div class="card"><b>مرحبًا ${esc(ST.name)} 👋</b> أنجزت ${n} من ${L.length} دروس${n === L.length ? ' — أحسنت! أنت مصمّم ويب 🏆' : ''}<div class="bar"><i style="width:${n / L.length * 100}%"></i></div></div>
+    <button class="projbtn" id="proj"><span>🇧🇭</span><b>مشروعي: موقع بلدي البحرين</b><small>يكبر موقعك بعد كل درس. افتحه وعدّله، واحفظه ZIP لتكمل في البيت.</small></button>
     <div class="lessons">${L.map((l, i) => `<button class="ls ${ST.done[l.id] ? 'done' : ''} ${!unlocked(i) ? 'lock' : ''} ${i === cur ? 'cur' : ''}" data-i="${i}"><span class="n">${i + 1}</span><span class="ic">${l.icon}</span><b>${l.title}</b><small>${l.desc}</small></button>`).join('')}</div>
     ${DEMO ? '' : '<p style="text-align:center;margin-top:20px"><button class="btn ghost" id="rename">تغيير الاسم</button></p>'}`;
+  $('#proj').onclick = project;
   document.querySelectorAll('.ls').forEach(b => b.onclick = () => { const i = +b.dataset.i; if (unlocked(i)) lesson(i, ST.done[L[i].id] ? 0 : (ST.pos[L[i].id] || 0)); });
   if (!DEMO) $('#rename').onclick = () => { delete ST.name; save(); welcome(); };
 }
@@ -364,7 +665,7 @@ function finish(i) {
 
 // ===== أنواع الخطوات =====
 const STEP = {
-  learn(st, el) { el.innerHTML = `<span class="tag">📖 تعلّم</span><h3>${st.h}</h3>${st.body}`; pass(''); },
+  learn(st, el) { el.innerHTML = `<span class="tag">📖 اقرأ وتعلّم</span><h3>${st.h}</h3>${st.body}<div class="todo">👀 <b>المطلوب منك:</b> اقرأ الشرح وتأمّل الرسم جيدًا، ثم اضغط <b>«التالي ←»</b> في الأسفل.</div>`; pass(''); },
 
   quiz(st, el) {
     el.innerHTML = `<span class="tag">❓ سؤال</span>${st.tree ? `<div class="tree">${st.tree}</div>` : ''}<h3>${st.q}</h3><div class="opts">${st.opts.map((o, k) => `<button class="opt ${st.code ? 'code' : ''}" data-k="${k}">${st.code ? esc(o) : o}</button>`).join('')}</div><div class="tip" id="why" hidden></div>`;
@@ -437,7 +738,7 @@ const STEP = {
   type(st, el) {
     const key = L[CUR.i].id + ':' + CUR.s, page = st.page || 'index.html', fs = st.fs || {};
     const topic = st.project && ST.topic ? `<div class="tip">موضوعك: <b>${esc(ST.topic)}</b> — <a href="#" id="chg">تغيير</a></div>` : '';
-    el.innerHTML = `<span class="tag">⌨️ اكتب بنفسك</span><h3>${st.h}</h3><p>${st.task}</p>${topic}
+    el.innerHTML = `<span class="tag">⌨️ اكتب بنفسك</span><h3>${st.h}</h3><p>${st.task}</p>${topic}${KBHELP}
       ${Object.keys(fs).length ? `<div class="files"><b>📁 ملفات المشروع:</b> <span>📄 ${page}</span>${Object.entries(fs).map(([p, d]) => `<span><img src="${d}" alt=""> ${p}</span>`).join('')}</div>` : ''}
       <div class="ed"><textarea id="code" spellcheck="false" placeholder="اكتب الكود هنا…">${esc(ST.code[key] ?? st.start)}</textarea>
       <div class="pv"><div class="bar2">🌐 ${page}</div><iframe id="pv" sandbox title="المعاينة"></iframe></div></div>
@@ -460,6 +761,8 @@ const STEP = {
     if (run()) pass('✔ أنجزت هذا التمرين من قبل');
   },
 
+  proj(st, el) { workspace(el, st, (silent) => pass(silent === true ? '✔ هذه المحطة مكتملة' : '✔ ممتاز! اكتملت هذه المحطة')); },
+
   check(st, el) {
     const key = L[CUR.i].id + ':c' + CUR.s; const v = ST.code[key] || [];
     el.innerHTML = `<span class="tag">✋ تطبيق عملي</span><h3>${st.h}</h3><p>نفّذ كل خطوة على جهازك، ثم ضع علامة ✔ عليها.</p><ul class="cl">${st.items.map((t, k) => `<li><label><input type="checkbox" data-k="${k}" ${v[k] ? 'checked' : ''}> ${t}</label></li>`).join('')}</ul>`;
@@ -475,7 +778,7 @@ const STEP = {
   },
 };
 
-home();
+loadProj().then(home);
 </script>
 </body>
 </html>
