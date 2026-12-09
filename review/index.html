@@ -118,8 +118,8 @@ async function loadArabic() {
 }
 async function loadCoderWeb() {
   const html = await fetchText('../coder-web/index.html');
-  const a = html.indexOf("'use strict';"), b = html.indexOf('// ===== الحالة =====');
-  return new Function(html.slice(a, b) + '\nreturn { L, renderPreview };')();
+  const a = html.indexOf("'use strict';"), b = html.indexOf('// ===== الشاشات =====');
+  return new Function(html.slice(a, b) + '\nreturn { L, renderPreview, READY };')();
 }
 
 // ===== أدوات العرض =====
@@ -173,7 +173,7 @@ const CARD = {
   chat: c => head(c) + `<p class="lead">${esc(c.app || '')} — ${esc(c.contact ? c.contact.name : '')}</p>` + c.steps.map(s => `<div class="chatstep"><div class="them">💬 ${md(s.them)}</div>${opts(s.options.map(o => o.text), s.options.findIndex(o => o.ok))}${s.options.map(o => `<div class="why ${o.ok ? '' : 'bad'}">${o.ok ? '✔' : '✘'} ${md(o.why || '')}</div>`).join('')}</div>`).join(''),
   hotspot: c => head(c) + `<p class="lead">${esc(c.app || '')}${c.from ? ' — ' + (c.from.s ? `<span class="spot">${md(c.from.text)}</span>` : md(c.from.text)) : ''}</p><p style="font-size:17px;line-height:2">${c.body.map(b => typeof b === 'string' ? md(b) : b.s ? `<span class="spot">${md(b.text)}</span>` : md(b.text)).join('')}</p><div class="ans">علامات الخداع:<ul>${Object.values(c.spots).map(v => `<li>${md(v)}</li>`).join('')}</ul></div>`,
 };
-const KIND = { intro: 'مقدّمة', story: 'حكاية', recap: 'خلاصة', mcq: 'اختيار من متعدد', trace: 'تتبّع', robot: 'برمجة الروبوت', fill: 'أكمل الفراغ', type: 'اكتب', order: 'رتّب', play: 'جرّب الكود', code: 'اكتب الكود', sort: 'صنّف', meter: 'مقياس كلمة السر', chat: 'محادثة', hotspot: 'اكتشف الخدعة', pair: 'صِل الأزواج' };
+const KIND = { intro: 'مقدّمة', story: 'حكاية', recap: 'خلاصة', mcq: 'اختيار من متعدد', trace: 'تتبّع', robot: 'برمجة الروبوت', fill: 'أكمل الفراغ', type: 'اكتب', order: 'رتّب', play: 'جرّب الكود', code: 'اكتب الكود', sort: 'صنّف', meter: 'مقياس كلمة السر', chat: 'محادثة', hotspot: 'اكتشف الخدعة', pair: 'صِل الأزواج', tf: 'صح أم خطأ', odd: 'الكلمة الغريبة', err: 'اكتشف الخطأ', write: 'اكتب الكلمة' };
 const ITYPE = { lesson: 'درس', practice: 'تمرين', quiz: 'اختبار', mission: 'مهمّة', boss: 'مواجهة' };
 const renderCard = (c, n) => card(n, KIND[c.t] || c.t, CARD[c.t] ? CARD[c.t](c) : `<pre>${esc(JSON.stringify(c, null, 1))}</pre>`);
 
@@ -184,13 +184,17 @@ const DHAD = {
   sort: c => CARD.sort({ q: c.q, bins: c.bins, items: c.items }),
   order: c => `<p class="q">${md(c.q)}</p><div class="toks">القطع: ${c.parts.map(p => `<span>${esc(p)}</span>`).join('')}</div><div class="ans">الترتيب الصحيح: <b class="h" style="font-size:19px">${esc(c.parts.join(c.sep ?? ' '))}</b></div>`,
   fill: c => `<p class="q">${md(c.q)}</p><p style="font-size:19px">${fillSrc(c.text, c.a)}</p>` + toks(c.tokens, c.a),
+  tf: c => `<p class="lead">صح أم خطأ؟</p><p class="q">${md(c.q)}</p>` + opts(['✅ صح', '❌ خطأ'], c.a ? 0 : 1, esc),
+  odd: c => `<p class="lead">🧐 الكلمة الغريبة</p><p class="q">${md(c.q)}</p>` + opts(c.options, c.a),
+  err: c => `<p class="q">${md(c.q)}</p><p style="font-size:19px">${c.words.map((w, i) => i === c.bad ? `<span class="spot">${esc(w)}</span>` : esc(w)).join(' ')}</p><div class="ans">الصواب: <b class="h">${esc(c.fix)}</b></div>`,
+  write: c => `<p class="lead">✍️ يكتبها الطالب على سبّورته</p><p class="q">${md(c.q)}</p><div class="ans">الإجابة: <b class="h" style="font-size:20px">${esc(c.a)}</b></div>`,
 };
 
 // ===== بطاقات مصمّم الويب (coder-web) =====
 // حلول نموذجية لتمارين الكتابة (يتحقق منها هذا العرض بنفس شروط التطبيق)
 const H = (title, body, bodyAttr = '') => `<!DOCTYPE html>\n<html lang="ar" dir="rtl">\n<head>\n  <meta charset="UTF-8">\n  <title>${title}</title>\n</head>\n<body${bodyAttr}>\n${body}\n</body>\n</html>`;
 const WSOL = {
-  'skel:4': H('صفحتي الأولى', '  <h1>مرحبًا بكم في صفحتي</h1>'),
+  'skel:6': H('صفحتي الأولى', '  <h1>مرحبًا بكم في صفحتي</h1>'),
   'text:4': H('عناوين وفقرات', '  <h1>مدرستي</h1>\n  <h2>من نحن</h2>\n  <p>مدرسة أبوصيبع الابتدائية للبنين.</p>\n  <p>نحب <strong>البرمجة</strong> والتصميم.</p>'),
   'lists:3': H('قوائمي', '  <h1>قوائمي</h1>\n  <ul>\n    <li>البرمجة</li>\n    <li>الرسم</li>\n    <li>كرة القدم</li>\n  </ul>\n  <ol>\n    <li>أفتح Notepad</li>\n    <li>أكتب الكود</li>\n    <li>أحفظ الملف</li>\n  </ol>'),
   'attr:4': H('تنسيق', '  <h1 style="text-align:center; color:green">صفحتي الملوّنة</h1>\n  <p style="font-size:20px">اكتب هنا فقرة عن نفسك.</p>', ' style="background-color:#eef3ff"'),
@@ -198,8 +202,9 @@ const WSOL = {
   'img:3': H('صور', '  <h1>بلدي البحرين</h1>\n  <img src="images/bahrain.png" alt="علم البحرين" width="300">'),
   'path:6': H('صلّح الصور', '  <h1>مدرستي في البحرين</h1>\n  <img src="images/bahrain.png" alt="علم البحرين" width="250">\n  <img src="images/school.png" alt="مدرستي" width="250">'),
   'path:7': H('عن مدرستي', '  <h1>عن مدرستي</h1>\n  <img src="../images/school.png" alt="مدرستي" width="300">'),
-  'project:1': H('بلدي البحرين', '  <h1 style="color:#ce1126; text-align:center">بلدي البحرين</h1>\n  <h2 style="color:#24308f">معالم بلدي</h2>\n  <p>البحرين جزيرة جميلة في الخليج العربي.</p>\n  <ul>\n    <li>قلعة البحرين</li>\n    <li>شجرة الحياة</li>\n  </ul>\n  <img src="images/photo1.png" alt="معلم بحريني" width="250">\n  <h2>أكلات بحرينية</h2>\n  <p>من أشهرها المجبوس والحلوى البحرينية.</p>\n  <img src="images/photo2.png" alt="نخلة" width="250">\n  <p><a href="https://abusaiba-apps.com" target="_blank">تطبيقات أبوصيبع</a></p>', ' style="background-color:#fff8e8"'),
 };
+// موقع نموذجي لمشروع «بلدي البحرين»
+const WPROJ = { 'index.html': "<!DOCTYPE html>\n<html lang=\"ar\" dir=\"rtl\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>بلدي البحرين</title>\n</head>\n<body style=\"background-color:#fff5f5\">\n  <h1 style=\"color:#ce1126; text-align:center\">بلدي البحرين</h1>\n  <img src=\"images/flag.svg\" alt=\"علم البحرين\" width=\"300\">\n  <h2 style=\"color:#ce1126\">عن البحرين</h2>\n  <p>مملكة <strong>البحرين</strong> بلد جميل في الخليج العربي، وعاصمتها المنامة.</p>\n  <p>تتكوّن من 33 جزيرة طبيعية، واشتهرت قديمًا بالغوص على اللؤلؤ.</p>\n  <h2>حقائق سريعة</h2>\n  <ul>\n    <li>العاصمة: المنامة</li>\n    <li>العملة: الدينار البحريني</li>\n    <li>اليوم الوطني: 16 ديسمبر</li>\n    <li>اسمها القديم: دلمون</li>\n  </ul>\n  <p><a href=\"pages/landmarks.html\">معالم البحرين ←</a></p>\n  <p>المصدر: <a href=\"https://www.bahrain.bh\" target=\"_blank\">البوابة الوطنية لمملكة البحرين</a></p>\n</body>\n</html>\n", 'pages/landmarks.html': "<!DOCTYPE html>\n<html lang=\"ar\" dir=\"rtl\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>معالم البحرين</title>\n</head>\n<body style=\"background-color:#fff5f5\">\n  <h1 style=\"color:#ce1126; text-align:center\">معالم البحرين</h1>\n  <h2>قلعة البحرين</h2>\n  <img src=\"../images/bahrain-fort.svg\" alt=\"قلعة البحرين\" width=\"300\">\n  <h2>شجرة الحياة</h2>\n  <img src=\"../images/tree-of-life.svg\" alt=\"شجرة الحياة\" width=\"300\">\n  <p><a href=\"../index.html\">→ العودة للرئيسية</a></p>\n</body>\n</html>\n" };
 let RP = null;
 function renderWebStep(st, n, key) {
   if (st.t === 'learn') return card(n, '📖 تعلّم', `<p class="q">${st.h}</p><div class="learn">${st.body}</div>`);
@@ -208,6 +213,13 @@ function renderWebStep(st, n, key) {
   if (st.t === 'fill') { let k = 0; return card(n, 'أكمل (سحب وإفلات)', `<p class="q">${st.h}</p><pre>${st.tpl.split('___').map((t, i, arr) => esc(t) + (i < arr.length - 1 ? `<span class="blank">${esc(st.ans[k++])}</span>` : '')).join('')}</pre>` + toks(st.pool, st.ans)); }
   if (st.t === 'check') return card(n, '✋ تطبيق عملي على الجهاز', `<p class="q">${st.h}</p><ul class="chk">${st.items.map(i => `<li>${i}</li>`).join('')}</ul>`);
   if (st.t === 'topic') return card(n, 'اختيار الموضوع', `<p class="q">${st.h}</p><ul>${st.topics.map(([ic, t, d]) => `<li>${ic} <b>${t}</b>: ${d}</li>`).join('')}</ul>`);
+  if (st.t === 'proj') {
+    const D = DATA['coder-web'], P = { folder: 'AliSite', files: WPROJ, imgs: D.READY, savedAt: 2, editedAt: 1 };
+    const ok = (st.checks || []).every(([, f]) => { try { return !!f(P); } catch (e) { return false; } });
+    const showModel = st.final || (st.files || []).includes('pages/landmarks.html');
+    return card(n, '🇧🇭 محطة المشروع', `<p class="q">${st.h}</p><p>${st.task}</p><p class="lead">الشروط التي يفحصها التطبيق:</p><ul class="chk">${(st.checks || []).map(([l]) => `<li>${l}</li>`).join('')}</ul>` +
+      `<div class="ans solution">الموقع النموذجي ${ok ? 'يحقق شروط هذه المحطة ✅' : '⚠️'}${showModel ? `:<p class="lead ltr">AliSite/index.html</p><pre>${esc(WPROJ['index.html'])}</pre><iframe class="pv" sandbox data-pj="index.html"></iframe><p class="lead ltr">AliSite/pages/landmarks.html</p><pre>${esc(WPROJ['pages/landmarks.html'])}</pre><iframe class="pv" sandbox data-pj="pages/landmarks.html"></iframe>` : ' (يظهر الموقع النموذجي كاملًا في محطة «معالم البحرين» والنسخة النهائية).'}</div>`);
+  }
   if (st.t === 'type') {
     const sol = WSOL[key], fs = st.fs || {}, page = st.page || 'index.html';
     const res = sol ? st.checks.map(([lbl, f]) => { let ok = false; try { ok = !!f(sol, { fs }); } catch (e) {} return [lbl, ok]; }) : [];
@@ -256,6 +268,7 @@ function show(i) {
     <div class="lnav"><button id="pv2" ${i === 0 ? 'disabled' : ''}>→ السابق</button><button id="nx2" ${i === FLATL.length - 1 ? 'disabled' : ''}>التالي ←</button></div></div>` + it.render();
   $('#pv2').onclick = () => show(i - 1); $('#nx2').onclick = () => show(i + 1);
   document.querySelectorAll('[data-pv]').forEach(f => { const [lid, s] = f.dataset.pv.split(':'); const st = DATA['coder-web'].L.find(l => l.id === lid).steps[+s]; f.srcdoc = DATA['coder-web'].renderPreview(WSOL[f.dataset.pv], st.fs || {}, st.page || 'index.html'); });
+  document.querySelectorAll('[data-pj]').forEach(f => { f.srcdoc = DATA['coder-web'].renderPreview(WPROJ[f.dataset.pj], DATA['coder-web'].READY, f.dataset.pj); });
   const b = document.querySelector('.it.on'); if (b) b.scrollIntoView({ block: 'nearest' });
   window.scrollTo(0, 0);
   try { localStorage.setItem('abusaiba-review', JSON.stringify({ app: APP.id, i, g: GRADE })); } catch (e) {}

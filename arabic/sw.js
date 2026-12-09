@@ -1,5 +1,5 @@
 /* يعمل التطبيق دون إنترنت بعد أول فتح. custom.json (تعديلات المعلم) يُجلب من الشبكة أولاً ليصل أي تحديث. */
-const CACHE = 'dhad-6a54b65fe233';
+const CACHE = 'dhad-fc7967081453';
 const FILES = ["./", "fonts/cairo-arabic-400-normal.woff2", "fonts/cairo-arabic-700-normal.woff2", "fonts/cairo-arabic-900-normal.woff2", "fonts/cairo-latin-400-normal.woff2", "fonts/cairo-latin-700-normal.woff2", "icon-192.png", "icon-512.png", "icon.png", "img/logo.webp", "index.html", "instagram.png", "js/app.js", "js/content.js", "js/plan.js", "js/sw-register.js", "manifest.webmanifest", "style.css"];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {

@@ -149,6 +149,8 @@
     if (it.t === 'mcq') return [{ q: it.q, options: it.options, a: it.a }];
     if (it.t === 'pair') return it.pairs.map(([a, b]) => ({ q: `${it.q} «${a}»`, options: [b, ...shuffle(it.pairs.filter(p => p[1] !== b)).slice(0, 2).map(p => p[1])], a: 0 }));
     if (it.t === 'sort') return it.items.map(([t, bi]) => ({ q: `«${t}»`, options: it.bins, a: bi, sub: it.q }));
+    if (it.t === 'tf') return [{ q: it.q, options: ['صح ✅', 'خطأ ❌'], a: it.a ? 0 : 1, sub: 'صح أم خطأ؟' }];
+    if (it.t === 'odd') return [{ q: it.q, options: it.options, a: it.a }];
     if (it.t === 'fill') return [{ q: `${it.q} ${it.text.replace(/\{\{\d+\}\}/g, '____')}`, options: [...new Set(it.tokens)], a: [...new Set(it.tokens)].indexOf(it.a[0]), single: it.a.length === 1 }].filter(x => x.single);
     return [];
   });
@@ -252,6 +254,37 @@
       if (!sel || sel.dataset.s === b.dataset.s) { $$('.mi.sel', el).forEach(x => x.classList.remove('sel')); sel = b; b.classList.add('sel'); return; }
       if (sel.dataset.i === b.dataset.i) { beep('ok'); [sel, b].forEach(x => { x.classList.remove('sel'); x.classList.add('done'); }); sel = null; if (!--left) { el.dataset.lock = 1; done(errs === 0); } }
       else { errs++; beep('bad'); [sel, b].forEach(x => { x.classList.add('shake'); setTimeout(() => x.classList.remove('shake', 'sel'), 400); }); sel = null; } });
+  };
+
+  // صح أم خطأ
+  RENDER.tf = (el, it, done) => {
+    el.innerHTML = `<div class="muted tf-lbl">صح أم خطأ؟</div>${qHead(it)}<div class="opts tf"><button class="opt" data-v="1">✅ صح</button><button class="opt" data-v="0">❌ خطأ</button></div>`;
+    $$('.opt', el).forEach(b => b.onclick = () => { if (el.dataset.lock) return; el.dataset.lock = 1; const ok = (b.dataset.v === '1') === it.a;
+      b.classList.add(ok ? 'right' : 'wrong'); if (!ok) $(`.opt[data-v="${it.a ? 1 : 0}"]`, el).classList.add('right');
+      if (it.why) el.insertAdjacentHTML('beforeend', `<div class="answer">💡 ${esc(it.why)}</div>`); beep(ok ? 'ok' : 'bad'); done(ok); });
+  };
+  // اكتشف الخطأ: كلمة واحدة في الجملة خطأ
+  RENDER.err = (el, it, done) => {
+    el.innerHTML = qHead(it) + `<div class="sent err-sent">${it.words.map((w, i) => `<button class="ew" data-i="${i}">${esc(w)}</button>`).join(' ')}</div>`;
+    $$('.ew', el).forEach(b => b.onclick = () => { if (el.dataset.lock) return; el.dataset.lock = 1; const ok = +b.dataset.i === it.bad;
+      b.classList.add(ok ? 'right' : 'wrong'); const w = $(`.ew[data-i="${it.bad}"]`, el); w.classList.add('found');
+      el.insertAdjacentHTML('beforeend', `<div class="answer">الصواب: «${esc(it.fix)}» بدل «${esc(it.words[it.bad])}»</div>`); beep(ok ? 'ok' : 'bad'); done(ok); });
+  };
+  // الكلمة الغريبة: أي كلمة لا تنتمي للمجموعة
+  RENDER.odd = (el, it, done) => {
+    const order = shuffle(it.options.map((_, i) => i));
+    el.innerHTML = `<div class="muted tf-lbl">🧐 الكلمة الغريبة</div>${qHead(it)}<div class="opts">${order.map(i => `<button class="opt" data-i="${i}">${esc(it.options[i])}</button>`).join('')}</div>`;
+    $$('.opt', el).forEach(b => b.onclick = () => { if (el.dataset.lock) return; el.dataset.lock = 1; const ok = +b.dataset.i === it.a;
+      b.classList.add(ok ? 'right' : 'wrong'); if (!ok) $(`.opt[data-i="${it.a}"]`, el).classList.add('right');
+      if (it.why) el.insertAdjacentHTML('beforeend', `<div class="answer">💡 ${esc(it.why)}</div>`); beep(ok ? 'ok' : 'bad'); done(ok); });
+  };
+  // اكتب الكلمة: يكتب الطالب على سبّورته أو دفتره، ثم تظهر الإجابة ويحكم المعلّم (أو الطالب نفسه)
+  RENDER.write = (el, it, done) => {
+    el.innerHTML = `<div class="muted tf-lbl">✍️ اكتب على سبّورتك أو في دفترك</div>${qHead(it)}<button class="btn" data-reveal>👀 أظهر الإجابة</button>`;
+    $('[data-reveal]', el).onclick = () => { el.dataset.revealed = 1;
+      el.innerHTML = `<div class="muted tf-lbl">✍️ الإجابة</div>${qHead(it)}<div class="write-ans">${esc(it.a)}</div><div class="row" style="justify-content:center">هل كانت الإجابة صحيحة؟ <button class="btn ok" data-y>✔ نعم</button><button class="btn bad" data-n>✘ لا</button></div>`;
+      const fin = ok => { if (el.dataset.lock) return; el.dataset.lock = 1; $$('[data-y],[data-n]', el).forEach(b => b.disabled = true); beep(ok ? 'ok' : 'bad'); done(ok); };
+      $('[data-y]', el).onclick = () => fin(true); $('[data-n]', el).onclick = () => fin(false); };
   };
 
   // ---------- تحدّي السرعة ----------
@@ -396,6 +429,9 @@
     <code>تصنيف: صنّف الكلمات = مذكّر: معلّم، قمر، أسد | مؤنّث: حديقة، شمس</code><br>
     <code>ترتيب: رتّب الكلمات = يحبُّ الطالبُ مدرستَه</code> (كلمات بالترتيب الصحيح) · <code>حروف: رتّب الحروف = باب</code><br>
     <code>فراغ: اختر الكلمة المناسبة = ذهبَ أحمدُ [إلى] المدرسة | من | على</code> (الإجابة بين قوسين، والتمويه بعد |)<br>
+    <code>صح أم خطأ: الجملة = صح</code> (أو خطأ) · <code>غريبة: أي كلمة لا تنتمي؟ = الكلمة الغريبة | كلمة | كلمة | كلمة</code><br>
+    <code>اكتشف الخطأ: اضغط الكلمة الخطأ = ذهبتُ إلى [المدرسه>المدرسة] صباحًا</code> (الخطأ ثم &gt; ثم الصواب بين قوسين)<br>
+    <code>اكتب: اكتب كلمة «مدرسة» = مدرسة</code> (يكتبها الطالب على سبّورته، ثم تظهر الإجابة)<br>
     يمكن إضافة صورة رمزية (إيموجي) داخل أي نص 🐄</div>`;
   const toText = items => items.map(it => {
     if (it.t === 'mcq') return `اختيار: ${it.q} = ${[it.options[it.a], ...it.options.filter((_, i) => i !== it.a)].join(' | ')}`;
@@ -404,15 +440,19 @@
     if (it.t === 'order') return it.sep === '' ? `حروف: ${it.q} = ${it.parts.join('')}` : `ترتيب: ${it.q} = ${it.parts.join(' ')}`;
     if (it.t === 'fill') { const extra = it.tokens.slice(); it.a.forEach(a => { const k = extra.indexOf(a); if (k >= 0) extra.splice(k, 1); });
       return `فراغ: ${it.q} = ${it.text.replace(/\{\{(\d+)\}\}/g, (_, i) => `[${it.a[i]}]`)}${extra.length ? ' | ' + extra.join(' | ') : ''}`; }
+    if (it.t === 'tf') return `صح أم خطأ: ${it.q} = ${it.a ? 'صح' : 'خطأ'}`;
+    if (it.t === 'odd') return `غريبة: ${it.q} = ${[it.options[it.a], ...it.options.filter((_, i) => i !== it.a)].join(' | ')}`;
+    if (it.t === 'err') return `اكتشف الخطأ: ${it.q} = ${it.words.map((w, i) => i === it.bad ? `[${w}>${it.fix}]` : w).join(' ')}`;
+    if (it.t === 'write') return `اكتب: ${it.q} = ${it.a}`;
     return '';
   }).join('\n');
   function fromText(txt) {
     const items = [], errors = [];
     txt.split('\n').map(s => s.trim()).forEach((line, n) => {
       if (!line) return;
-      const m = line.match(/^(اختيار|أزواج|تصنيف|ترتيب|حروف|فراغ)\s*:\s*(.+?)\s*=\s*(.+)$/);
+      const m = line.match(/^(اختيار|أزواج|تصنيف|ترتيب|حروف|فراغ|صح أم خطأ|غريبة|اكتشف الخطأ|اكتب)\s*:\s*(.+?)\s*=\s*(.+)$/);
       const err = e => errors.push(`السطر ${n + 1}: ${e}`);
-      if (!m) return err('ابدأ بنوع السؤال (اختيار، أزواج، تصنيف، ترتيب، حروف، فراغ) ثم «:» والسؤال ثم «=»');
+      if (!m) return err('ابدأ بنوع السؤال (اختيار، أزواج، تصنيف، ترتيب، حروف، فراغ، صح أم خطأ، غريبة، اكتشف الخطأ، اكتب) ثم «:» والسؤال ثم «=»');
       const [, type, q, body] = m, parts = body.split('|').map(s => s.trim()).filter(Boolean);
       if (type === 'اختيار') { if (parts.length < 2) return err('اكتب الإجابة الصحيحة وخيارًا خاطئًا واحدًا على الأقل'); items.push({ t: 'mcq', q, options: parts, a: 0 }); }
       else if (type === 'أزواج') { const pairs = parts.map(p => p.split(/\s*:\s*/)); if (pairs.length < 2 || pairs.some(p => p.length !== 2 || !p[0] || !p[1])) return err('كل زوج بالشكل «أ: ب»، وزوجان على الأقل'); items.push({ t: 'pair', q, pairs }); }
@@ -423,6 +463,11 @@
       else if (type === 'حروف') { const w = strip(body.replace(/\s+/g, '')); if (w.length < 2) return err('اكتب كلمة من حرفين على الأقل'); items.push({ t: 'order', q, parts: [...w], sep: '' }); }
       else if (type === 'فراغ') { const a = []; const text = parts[0].replace(/\[(.+?)\]/g, (_, x) => { a.push(x.trim()); return `{{${a.length - 1}}}`; });
         if (!a.length) return err('ضع الإجابة بين قوسين مربعين [ ]'); items.push({ t: 'fill', q, text, a, tokens: a.concat(parts.slice(1)) }); }
+      else if (type === 'صح أم خطأ') { const v = body.trim(); if (v !== 'صح' && v !== 'خطأ') return err('اكتب بعد «=» كلمة صح أو خطأ'); items.push({ t: 'tf', q, a: v === 'صح' }); }
+      else if (type === 'غريبة') { if (parts.length < 3) return err('اكتب الكلمة الغريبة أولًا ثم كلمتين على الأقل'); items.push({ t: 'odd', q, options: parts, a: 0 }); }
+      else if (type === 'اكتشف الخطأ') { const mm = body.match(/\[([^\]>]+)>([^\]]+)\]/); if (!mm) return err('ضع الكلمة الخطأ والصواب بين قوسين هكذا: [الخطأ>الصواب]');
+        const words = body.replace(mm[0], ' \u0001 ').split(/\s+/).filter(Boolean), bad = words.indexOf('\u0001'); words[bad] = mm[1].trim(); items.push({ t: 'err', q, words, bad, fix: mm[2].trim() }); }
+      else if (type === 'اكتب') { items.push({ t: 'write', q, a: body.trim() }); }
     });
     return { items, errors };
   }
@@ -456,7 +501,11 @@
 ترتيب: رتّب الكلمات لتكوّن جملة = الكلمات بالترتيب الصحيح مفصولة بمسافات
 حروف: رتّب الحروف لتكوّن كلمة = الكلمة
 فراغ: التعليمات = جملة فيها [الإجابة] بين قوسين مربعين | كلمة تمويه | كلمة تمويه
-قواعد: الإجابة الصحيحة في «اختيار» تُكتب أولًا دائمًا. نوّع بين الأنواع، واجعل في كل درس سطرًا واحدًا على الأقل من «أزواج» (4 أزواج) لتعمل لعبة الذاكرة.`;
+صح أم خطأ: جملة يحكم عليها الطالب = صح (أو خطأ)
+غريبة: أي كلمة لا تنتمي للمجموعة؟ = الكلمة الغريبة | كلمة | كلمة | كلمة
+اكتشف الخطأ: اضغط الكلمة الخطأ = جملة فيها [الكلمة الخطأ>صوابها] في مكانها
+اكتب: تعليمات قصيرة لكلمة يكتبها الطالب على سبّورته = الإجابة
+قواعد: الإجابة الصحيحة في «اختيار» والكلمة الغريبة في «غريبة» تُكتبان أولًا دائمًا. نوّع بين الأنواع، واجعل في كل درس سطرًا واحدًا على الأقل من «أزواج» (4 أزواج) لتعمل لعبة الذاكرة.`;
     const m = modal(`<h2>🤖 برومبت للذكاء الاصطناعي</h2><p class="muted">انسخه والصقه في Copilot أو أي أداة، ثم الصق الناتج في مربع أسئلة الدرس واضغط «حفظ».</p><textarea class="field" rows="12" readonly dir="rtl">${esc(p)}</textarea>
       <div class="row"><button class="btn" data-c>📋 نسخ</button><button class="btn ghost" data-x>إغلاق</button></div>`, 'wide');
     $('[data-c]', m.el).onclick = async e => { try { await navigator.clipboard.writeText(p); } catch (er) {} e.target.textContent = '✅ تم النسخ'; };
@@ -498,7 +547,7 @@
   document.addEventListener('keydown', e => { if (e.ctrlKey && e.altKey && e.code === 'KeyT') { e.preventDefault(); teacherLogin(); } });
   addEventListener('hashchange', () => { teacherFromHash(); demoFromHash(); });
   window.__dbg = { fromText, toText, itemsOf, GAME };
-  window.DHAD = { $, $$, esc, shuffle, GRADE, KIND, PLANX, gradeOf, itemsOf, RENDER, speedQs, say, beep, confetti, modal, show, renderLogin, sound: () => DB.sound };
+  window.DHAD = { $, $$, esc, shuffle, GRADE, KIND, PLANX, gradeOf, itemsOf, RENDER, speedQs, say, beep, confetti, modal, show, renderLogin, teacherLogin, sound: () => DB.sound };
   // يبدأ بعد تحميل كل ملفات الصفحة (ومنها class.js إن وُجد)
   addEventListener('DOMContentLoaded', () => { loadDB(); loadCustom().then(renderLogin).then(teacherFromHash).then(demoFromHash); });
 })();
