@@ -46,3 +46,15 @@ footer p { margin: 0 0 6px; font-weight: 700; color: var(--ink); }
 .section-s { margin: 0 0 14px; color: #2a6fdb; font-weight: 700; }
 .teachers .app img { border-radius: 20px; }
 @media (max-width: 420px) { .tab { font-size: 16px; gap: 6px; } .tab span { font-size: 20px; } }
+
+/* بطاقة مسابقة العيد الوطني */
+.nd-banner { position: relative; display: flex; align-items: center; gap: 16px; margin-top: 20px; padding: 20px 22px 20px 22px; padding-inline-start: 46px; border-radius: 24px; overflow: hidden; color: #fff; text-decoration: none; background: radial-gradient(70% 120% at 85% 0%, #e0182d 0%, transparent 60%), linear-gradient(135deg, #2a0b3d, #16113a); box-shadow: 0 14px 34px rgba(224, 24, 45, .28); border: 2px solid rgba(255, 194, 51, .45); transition: transform .2s; }
+.nd-banner:hover { transform: translateY(-3px); }
+.nd-flag { position: absolute; inset-block: 0; inset-inline-start: 0; width: 30px; background: #fff; }
+.nd-flag::after { content: ""; position: absolute; inset: 0; background: #e0182d; clip-path: polygon(100% 0, 40% 0, 0 10%, 40% 20%, 0 30%, 40% 40%, 0 50%, 40% 60%, 0 70%, 40% 80%, 0 90%, 40% 100%, 100% 100%); }
+.nd-txt { flex: 1; display: flex; flex-direction: column; }
+.nd-txt small { color: var(--gold); font-weight: 700; font-size: 14px; }
+.nd-txt b { font-size: clamp(22px, 4vw, 30px); font-weight: 900; line-height: 1.3; }
+.nd-txt span { color: #e2dbff; font-size: 15px; }
+.nd-go { flex: none; background: var(--gold); color: #2a1a00; font-weight: 900; border-radius: 14px; padding: 10px 18px; font-size: 17px; }
+@media (max-width: 560px) { .nd-banner { flex-direction: column; align-items: stretch; } .nd-go { text-align: center; } }
