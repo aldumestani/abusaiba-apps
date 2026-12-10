@@ -17,9 +17,6 @@ a{color:inherit;text-decoration:none}
 .ico{width:1em;height:1em;display:inline-block;vertical-align:-.15em}
 #fx{position:fixed;inset:0;z-index:0;pointer-events:none}
 .wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:0 22px}
-/* شريط العلم المسنن */
-.flag{position:fixed;top:0;bottom:0;right:0;width:30px;z-index:6;background:#fff;pointer-events:none}
-.flag:after{content:'';position:absolute;inset:0 0 0 0;background:var(--red);clip-path:polygon(100% 0,40% 0,0 10%,40% 20%,0 30%,40% 40%,0 50%,40% 60%,0 70%,40% 80%,0 90%,40% 100%,100% 100%)}
 nav.top{position:sticky;top:0;z-index:5;backdrop-filter:blur(14px);background:rgba(15,11,43,.72);border-bottom:1px solid var(--line)}
 nav.top .wrap{display:flex;align-items:center;gap:14px;height:64px}
 nav.top .brand{font:400 26px Lalezar;background:linear-gradient(90deg,var(--gold2),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -134,7 +131,7 @@ p.lead{color:var(--mut);font-size:18px;max-width:700px;margin-bottom:34px}
 footer{position:relative;z-index:1;border-top:1px solid var(--line);padding:30px 0 40px;color:var(--mut);font-size:14px;text-align:center}
 .reveal{opacity:0;transform:translateY(28px);transition:opacity .8s,transform .8s cubic-bezier(.2,.8,.2,1)}
 .reveal.in-view{opacity:1;transform:none}
-@media (max-width:860px){.two{grid-template-columns:1fr}.card.star{flex-direction:column}.card.star .im{min-height:220px}.hero{min-height:auto;padding:70px 0 40px}.hero .shade{background:linear-gradient(0deg,var(--bg) 10%,rgba(15,11,43,.6))}nav.top a.l{display:none}.cd div{min-width:64px}.cd b{font-size:30px}.flag{width:12px}}
+@media (max-width:860px){.two{grid-template-columns:1fr}.card.star{flex-direction:column}.card.star .im{min-height:220px}.hero{min-height:auto;padding:70px 0 40px}.hero .shade{background:linear-gradient(0deg,var(--bg) 10%,rgba(15,11,43,.6))}.cd div{min-width:64px}.cd b{font-size:30px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 .fbox{border-radius:24px;background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.03));border:1px solid var(--line);padding:26px}
@@ -149,3 +146,37 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);padding:30px
 .fbox.sent form{display:none}.fbox.sent .ok{display:block}
 .fbox .err{color:#ff8787;font-weight:700;margin-top:10px;min-height:1em}
 .up{display:flex;align-items:center;gap:12px;margin-top:14px;padding:14px;border-radius:16px;border:1px dashed var(--line)}
+
+/* الجوال: تجربة أبسط وأوضح */
+.tl .mdates{display:none;flex-wrap:wrap;gap:6px;font-size:13.5px;font-weight:700}
+.tl .mdates span{padding:3px 10px;border-radius:20px;border:1px solid var(--line)}
+.tl .mdates .r{border:1px dashed var(--c);background:color-mix(in srgb,var(--c) 18%,transparent)}
+.tl .mdates .w{background:var(--c);border-color:var(--c);color:#fff}
+@media (max-width:640px){
+  #fx{display:none}
+  .wrap{padding:0 16px}
+  nav.top .wrap{height:56px;gap:4px}
+  nav.top .brand{font-size:21px}
+  nav.top a.l{font-size:13.5px;padding:8px 9px}
+  section{padding:48px 0}
+  p.lead{font-size:16px;margin-bottom:22px}
+  .grid{grid-template-columns:1fr;gap:16px}
+  .card .im{height:160px}
+  .card.star .im{min-height:190px}
+  .card .bd{padding:16px 18px 18px}
+  .card.star .bd{padding:18px}
+  .card h3{font-size:26px}
+  .card.star h3{font-size:32px}
+  .card p{font-size:15px;margin:8px 0 12px}
+  .cta{width:100%;justify-content:center;padding:14px 20px}
+  .tl{padding:6px 16px;overflow:visible}
+  .tl .rows{min-width:0}
+  .tl .axis,.tl .bar,.legend{display:none}
+  .tl .row{grid-template-columns:1fr;gap:6px;padding:12px 0}
+  .tl .nm{font-size:16px;padding:6px 0}
+  .back{padding:8px 0}
+  .tl .mdates{display:flex}
+  .panel,.fbox{padding:18px}
+  .steps li{font-size:16px}
+}
+@media (max-width:420px){nav.top a.l:last-child{display:none}}

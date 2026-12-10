@@ -52,7 +52,9 @@ function home() {
     if (t.regStart && t.regEnd) s += seg(t.regStart, t.regEnd, 'r', 'تسجيل');
     if (t.live) s += seg(t.start, t.end, 'w', '★');
     else { const from = t.regEnd && dt(t.regEnd) > dt(t.start) ? t.regEnd : t.start; s += seg(from, t.end, 'w', t.regEnd ? 'تنفيذ وتسليم' : 'مفتوح'); }
-    return `<div class="row" style="--c:${t.color}"><a class="nm" href="${href(t)}">${ico(t.icon)}${esc(t.name)}</a><div class="bar">${s}${nowMark(false)}</div></div>`;
+    // على الجوال: المواعيد نصًّا بدل الشريط
+    const md = t.live ? `<span class="w">★ حضوري: ${short(t.start)}</span>` : `${t.regStart && t.regEnd ? `<span class="r">التسجيل: ${short(t.regStart)} – ${short(t.regEnd)}</span>` : ''}<span class="w">التسليم حتى ${short(t.end)}</span>`;
+    return `<div class="row" style="--c:${t.color}"><a class="nm" href="${href(t)}">${ico(t.icon)}${esc(t.name)}</a><div class="bar">${s}${nowMark(false)}</div><div class="mdates">${md}</div></div>`;
   }).join('');
   const first = T.map(t => t.regStart || t.start).sort()[0], last = T.map(t => t.end).sort().slice(-1)[0];
   $('#app').innerHTML = `
