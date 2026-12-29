@@ -1,6 +1,6 @@
 'use strict';
 // يومياتي: توثيق إنجازات العاملين في المدرسة (صور + عنوان ← ملفات Word)
-const VERSION = '1.8';
+const VERSION = '1.9';
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const NATIVE = window.Android || null;
@@ -39,6 +39,21 @@ function applyProfile(id) {
   Object.assign(CFG.school, { domainLabel: P.domainLabel, program: P.program }); if (P.job) CFG.school.job = P.job;
   CFG.profile = id; saveCfg();
 }
+
+// ---------- الموظف في النصوص: الوظيفة (ومعها مادة المعلم) واللقب والاسم ----------
+const SUBJECTS = ['التربية الإسلامية', 'اللغة العربية', 'اللغة الإنجليزية', 'الرياضيات', 'العلوم', 'المواد الاجتماعية', 'التربية للمواطنة', 'التصميم والتقانة', 'التربية الفنية', 'التربية الموسيقية', 'التربية الرياضية', 'التربية الأسرية', 'نظام معلم الفصل', 'صعوبات التعلم', 'التربية الخاصة'];
+const subjList = () => `<datalist id="subjL">${SUBJECTS.map(x => `<option value="${x}">`).join('')}</datalist>`;
+const cleanSubject = t => t.trim().replace(/^معلمة?\s+/, '');
+const needsSubject = () => /^معلمة?$/.test((CFG.school.job || '').trim());
+const JOB_F = { 'مدير مساعد': 'مديرة مساعدة', 'مرشد اجتماعي': 'مرشدة اجتماعية', 'معلم أول': 'معلمة أولى' };
+function jobTitle() {
+  let j = (CFG.school.job || '').trim(); const subj = needsSubject() && S.subject ? ' ' + S.subject : '';
+  if (S.fem) j = JOB_F[j] || j.replace(/^(معلم|مدير|مرشد|اختصاصي|أخصائي|منسق|مشرف|رئيس|فني)(?=\s|$)/, '$1ة');
+  return j + subj;
+}
+const bareName = () => (S.name || '').trim().replace(/^((ال)?[أا]ستاذة?|[أا]\s*[.\/])\s*/, '');
+const honorific = () => S.fem ? 'الأستاذة' : 'الأستاذ';
+const staff = () => [jobTitle() || (S.fem ? 'الموظفة' : 'الموظف'), bareName() && (/^د\s*[.\/]/.test(bareName()) ? '' : honorific() + ' ') + bareName()].filter(Boolean).join(' ');
 
 // ---------- التواريخ ----------
 const pad = n => String(n).padStart(2, '0');
@@ -85,7 +100,7 @@ const getPhoto = id => tx('photos', 'readonly', s => s.get(id));
 const delPhoto = id => tx('photos', 'readwrite', s => { s.delete(id + '~o'); return s.delete(id); }); // ~o = الأصل قبل طمس الوجوه
 let E = []; // كل الأحداث في الذاكرة
 const sorted = () => [...E].sort((a, b) => (b.date + b.created).localeCompare(a.date + a.created));
-const S = Object.assign({ name: '', principal: '', onboarded: false, remind: { on: false, t: '13:30' } }, JSON.parse(localStorage.getItem('yw-settings') || '{}'));
+const S = Object.assign({ name: '', principal: '', subject: '', fem: false, onboarded: false, remind: { on: false, t: '13:30' } }, JSON.parse(localStorage.getItem('yw-settings') || '{}'));
 S.scan = Object.assign({ on: true, start: '06:30', end: '14:30', wa: false, school: null }, S.scan || {});
 const saveS = () => localStorage.setItem('yw-settings', JSON.stringify(S));
 const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -145,13 +160,26 @@ function suggestDomain(title) {
   for (const d of DOMAINS) { const s = (d.kw || []).reduce((n, k) => n + (k && t.includes(k.toLowerCase()) ? k.length : 0), 0); if (s > score) { score = s; best = d.id; } }
   return best;
 }
-// الوصف الرسمي
+// الفعل المناسب لبداية العنوان: «نظّم» للفعاليات وما يشبهها، و«نفّذ» للدروس والأعمال، وما كُتب بصيغة المتكلم (حضرت…) يُحوَّل إلى الغائب
+const SAID = { 'حضرت': 'حضر', 'شاركت': 'شارك', 'نظمت': 'نظّم', 'نفذت': 'نفّذ', 'قدمت': 'قدّم', 'عقدت': 'عقد', 'دربت': 'درّب', 'زرت': 'زار', 'شرحت': 'شرح', 'كرمت': 'كرّم', 'أعددت': 'أعدّ', 'اعددت': 'أعدّ', 'أقمت': 'أقام', 'اقمت': 'أقام', 'قمت': 'قام' };
+const EVENT = /^(ال)?(فعالية|فعاليات|ورشة|ورش|مسابقة|معرض|احتفال|احتفالية|حفل|رحلة|زيارة(?! صفية)|لقاء|محاضرة|ندوة|برنامج|حملة|مبادرة|دورة|مهرجان|ملتقى|مؤتمر|اجتماع|نشاط|تكريم|مشغل|بطولة|جلسة|مشروع)(\s|$)/;
+function deed(e) {
+  const t = e.title.trim(), bare = t.replace(/[\u064B-\u0652]/g, ''), sp = bare.search(/\s/), w = sp < 0 ? bare : bare.slice(0, sp), rest = sp < 0 ? '' : bare.slice(sp + 1);
+  const v = x => x + (S.fem ? 'ت' : '');
+  if (SAID[w] && rest) return [v(SAID[w]), rest];
+  if (/^(ال)?مشاركة (في|ب)/.test(bare)) return [v('شارك'), rest];
+  if (/^حضور (ال)?(ورشة|دورة|اجتماع|لقاء|ملتقى|مؤتمر|محاضرة|برنامج|تدريب)/.test(bare)) return [v('حضر'), rest];
+  if (/^(ال)?(يوم|[أا]سبوع)(\s|$)/.test(bare)) return [v('نظّم'), 'فعالية ' + t];
+  return [v(EVENT.test(bare) || areaOf(e).id === 'events' ? 'نظّم' : 'نفّذ'), t];
+}
+// الوصف الرسمي: «نظّم معلم التربية الفنية الأستاذ (الاسم) فعالية …»
 function describe(e) {
-  const a = areaOf(e), act = ACT[e.plan], dm = domainOf(e);
-  let t = `نفّذ ${CFG.school.job || 'الموظف'}${e.date ? ` يوم ${fmtDate(e.date)}` : ''} ${e.title.trim()}`;
-  if (e.aud.length) t += `، واستهدف ${e.aud.join(' و')}`;
-  if (e.count) t += `، بمشاركة (${e.count}) مشاركاً`;
-  if (e.place) t += `، في ${e.place}`;
+  const a = areaOf(e), act = ACT[e.plan], dm = domainOf(e), [verb, what] = deed(e);
+  let t = `${verb} ${staff()} ${what}`;
+  if (e.place) t += ` في ${e.place}`;
+  if (e.date) t += `، وذلك يوم ${fmtDate(e.date)}`;
+  if (e.aud.length) t += `، واستهدف${S.fem ? 'ت' : ''} ${e.aud.join(' و').replace('المعلمون', 'المعلمين')}`;
+  if (e.count) t += `، وبلغ عدد المشاركين (${e.count})`;
   t += '.';
   t += act ? ` ويأتي ذلك ضمن ${act.pname} في الخطة التشغيلية ${act.year}` : dm ? ` ويأتي ذلك ضمن مجال ${dm.name}${CFG.school.program ? ' في ' + CFG.school.program : ''}` : '';
   t += `${act || dm ? '، و' : ' و'}يهدف إلى ${a.aim || 'تحقيق أهداف المدرسة'}.`;
@@ -159,13 +187,13 @@ function describe(e) {
 }
 
 // ---------- الصور ----------
-async function shrink(file) {
+async function shrink(file, max = 1600) {
   let src;
   try { src = await createImageBitmap(file, { imageOrientation: 'from-image' }); }
   catch (e) { src = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = URL.createObjectURL(file); }); }
-  const w = src.width, h = src.height, k = Math.min(1, 1600 / Math.max(w, h));
+  const w = src.width, h = src.height, k = Math.min(1, max / Math.max(w, h));
   const c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
-  c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
+  c.getContext('2d').drawImage(src, 0, 0, c.width, c.height); if (src.close) src.close(); else URL.revokeObjectURL(src.src);
   return c.toDataURL('image/jpeg', 0.82);
 }
 
@@ -255,11 +283,14 @@ const CP = [
   ['report', '📊 فقرة لتقرير', 'اكتب فقرة رسمية عن هذا النشاط لتقرير إنجاز شهري أو ختامي: ما نُفّذ، والفئة المستهدفة، والأثر أو المخرج، ومؤشراً قابلاً للقياس إن أمكن.'],
   ['msg', '💬 رسالة للمستفيدين', 'اكتب رسالة قصيرة ولطيفة تُرسل عبر Microsoft Teams إلى المشاركين في هذا النشاط: شكر على المشاركة أو تذكير بالموعد، مع المطلوب منهم إن وُجد.'],
 ];
+// اسم الموظف لا يخرج إلى Copilot: يُستبدل بـ [الاسم] في الطلب، ويعود عند لصق النتيجة
+const hideName = t => { for (const n of [S.name, bareName()]) if (n && n.trim()) t = t.replace(new RegExp('(^|[^ء-ي])' + n.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?=[^ء-ي]|$)', 'g'), '$1[الاسم]'); return t; };
+const showName = t => bareName() ? t.replace(/\[\s*الاسم\s*\]/g, () => bareName()) : t;
 function cpPrompt(e, k) {
   const a = AREA[e.area], act = ACT[e.plan], dm = domainOf(e);
   const rows = [['العنوان', e.title], ['التاريخ', e.date && fmtDate(e.date)], ['المكان', e.place], ['الفئة المستهدفة', (e.aud || []).join('، ')], ['عدد المشاركين', e.count],
     ['التصنيف', a && a.name], [DL(), dm && dm.name], ['من الخطة التشغيلية', act && act.pname], ['الوصف الحالي', e.desc], ['ملاحظات', e.notes]].filter(r => r[1]);
-  return `${k[2]}\n\nبيانات النشاط:\n${rows.map(r => `- ${r[0]}: ${r[1]}`).join('\n')}\n- المنفّذ: ${CFG.school.job || 'الموظف'}${CFG.school.ar2 ? ' في ' + CFG.school.ar2 : ''}\n\nاكتب النص النهائي فقط دون مقدمات أو شرح.`;
+  return `${k[2]}${bareName() && k[0] === 'desc' ? ' ابدأ بذكر المنفّذ بهذه الصيغة: «' + deed(e)[0] + ' ' + hideName(staff()) + ' …»، واترك [الاسم] كما هو.' : ''}\n\nبيانات النشاط:\n${hideName(rows.map(r => `- ${r[0]}: ${r[1]}`).join('\n'))}\n- المنفّذ: ${hideName(staff())}${CFG.school.ar2 ? ' في ' + CFG.school.ar2 : ''}\n\nاكتب النص النهائي فقط دون مقدمات أو شرح.`;
 }
 async function copyText(t) {
   if (NATIVE && NATIVE.copyText) { NATIVE.copyText(t); return; }
@@ -271,7 +302,7 @@ async function pasteText() {
 }
 function copilot(e, onPaste) {
   if (!e.title || !e.title.trim()) { toast('اكتب عنوان النشاط أولاً'); return; }
-  const s = sheet(`<h3>✨ حسّن بـ Copilot</h3><p class="mut" style="margin:0 0 8px">أجهّز طلباً ببيانات النشاط (دون صور أو أسماء طلبة)، أنسخه وأفتح Copilot بحساب المدرسة.</p>
+  const s = sheet(`<h3>✨ حسّن بـ Copilot</h3><p class="mut" style="margin:0 0 8px">أجهّز طلباً ببيانات النشاط (دون صور أو أسماء، ويظهر اسمك فيه [الاسم])، أنسخه وأفتح Copilot بحساب المدرسة.</p>
     <div class="chips" id="cpK">${CP.map((x, i) => `<button class="chip" data-i="${i}">${x[1]}</button>`).join('')}</div>
     <label class="f">الطلب (يمكنك تعديله)</label><textarea id="cpT" style="min-height:140px"></textarea>
     <button class="btn pri w" id="cpGo">📋 انسخ الطلب وافتح Copilot</button><div id="cpP"></div>`);
@@ -279,12 +310,12 @@ function copilot(e, onPaste) {
   const set = i => {
     const k = CP[i]; T.value = cpPrompt(e, k); s.querySelectorAll('#cpK .chip').forEach(c => c.classList.toggle('on', +c.dataset.i === i));
     P.innerHTML = onPaste && ['desc', 'report'].includes(k[0]) ? `<p class="hint">بعد أن يكتب Copilot النص، انسخه وارجع هنا:</p><button class="btn soft w" id="cpIn">📥 الصق النتيجة في الوصف</button>
-      <textarea id="cpR" class="hidden" placeholder="الصق نص Copilot هنا (اضغط مطولاً ثم لصق)" style="margin-top:8px"></textarea>` : '<p class="hint">انسخ النتيجة من Copilot وانشرها أو أرسلها مباشرة.</p>';
+      <textarea id="cpR" class="hidden" placeholder="الصق نص Copilot هنا (اضغط مطولاً ثم لصق)" style="margin-top:8px"></textarea>` : '<p class="hint">انسخ النتيجة من Copilot، وضع اسمك مكان [الاسم] إن ظهر، ثم انشرها أو أرسلها.</p>';
     const b = P.querySelector('#cpIn'); if (!b) return;
     b.onclick = async () => {
       const R = P.querySelector('#cpR'), t = (R.value || await pasteText()).trim();
       if (!t) { R.classList.remove('hidden'); R.focus(); toast('لم أستطع قراءة الحافظة. الصق النص في المربع ثم اضغط الزر مرة أخرى.', 4500); return; }
-      closeSheet(); onPaste(t); toast('✅ وُضع النص في الوصف');
+      closeSheet(); onPaste(showName(t)); toast('✅ وُضع النص في الوصف');
     };
   };
   s.querySelector('#cpK').onclick = ev => { const c = ev.target.closest('[data-i]'); if (c) set(+c.dataset.i); };
@@ -451,7 +482,7 @@ async function buildDoc(m) {
       ...(sub ? [para(sub, { size: 16, color: MUTED, align: D.AlignmentType.CENTER, after: 220 })] : []),
       para('التوقيع: ........................', { size: 18, color: MUTED, align: D.AlignmentType.CENTER, after: 0 })], w, { borders: { ...nob, top: { style: D.BorderStyle.SINGLE, size: 8, color: NAVY } }, pad: 120, v: D.VerticalAlign.TOP });
     kids.push(para('', { after: 360, keepNext: true }), tbl(ws, [new D.TableRow({ cantSplit: true, children: [
-      sg('الموظف', S.name, SC.job, ws[0]), sg(SC.supTitle || 'المسؤول المباشر', S.supervisor, S.supervisorJob, ws[1]), sg('مدير المدرسة', S.principal, '\u00A0', ws[2])] })]));
+      sg('الموظف', S.name, jobTitle(), ws[0]), sg(SC.supTitle || 'المسؤول المباشر', S.supervisor, S.supervisorJob, ws[1]), sg('مدير المدرسة', S.principal, '\u00A0', ws[2])] })]));
   }
   // الترويسة: شعار الوزارة واسم المدرسة
   let head;
@@ -484,7 +515,7 @@ function eventDoc(e) {
   const blocks = [
     { t: 'band', x: 'استمارة توثيق نشاط', sub: e.title, meta: fmtDate(e.date) },
     { t: 'grid', rows: [['التاريخ', fmtDate(e.date)], ['التصنيف', a.name], ['الفئة المستهدفة', e.aud.join('، ')], ['عدد المشاركين', e.count ? String(e.count) : ''],
-      ['المكان', e.place], DOMAINS.length ? [DL(), dm ? dm.name : ''] : ['الوظيفة', CFG.school.job], Object.assign(['الارتباط بالخطة', act ? `${act.pname}: ${act.act}` : ''], { span: !!act }), Object.assign(['هدف تقييم الأداء', goalOf(e).name], { span: true })] },
+      ['المكان', e.place], DOMAINS.length ? [DL(), dm ? dm.name : ''] : ['الوظيفة', jobTitle()], Object.assign(['الارتباط بالخطة', act ? `${act.pname}: ${act.act}` : ''], { span: !!act }), Object.assign(['هدف تقييم الأداء', goalOf(e).name], { span: true })] },
     { t: 'h2', x: `${ORD[n++]}: وصف النشاط` }, { t: 'p', x: e.desc || describe(e) },
   ];
   if (e.photos.length) blocks.push({ t: 'h2', x: `${ORD[n++]}: الشواهد المصورة (${e.photos.length})` }, { t: 'photos', ids: e.photos, ratio: .62 });
@@ -504,7 +535,7 @@ function benDoc(e) { // كشف المستفيدين (حضور وتوقيع) لن
 }
 const inP = (e, p) => e.date >= p.from && e.date <= p.to;
 const byDate = (a, b) => a.date.localeCompare(b.date);
-const coverRows = p => [['الاسم', S.name], ['الوظيفة', CFG.school.job], ['المدرسة', CFG.school.ar2], ['الفترة', `${p.name}\n${fmtDate(p.from)} إلى ${fmtDate(p.to)}`]];
+const coverRows = p => [['الاسم', S.name], ['الوظيفة', jobTitle()], ['المدرسة', CFG.school.ar2], ['الفترة', `${p.name}\n${fmtDate(p.from)} إلى ${fmtDate(p.to)}`]];
 const summaryTiles = L => [[String(L.length), 'نشاطاً موثقاً'], [String(photoTotal(L)), 'شاهداً مصوراً'], [String(new Set(L.map(e => areaOf(e).id)).size), 'تصنيفات'], DOMAINS.length ? [String(new Set(L.map(e => domainOf(e)?.id).filter(Boolean)).size), 'مجالات'] : [String(new Set(L.map(e => goalOf(e).id)).size), 'أهداف أداء']];
 function monthlyDoc(p, list) {
   const rows = AREAS.map(a => [`${a.icon} ${a.name}`, String(list.filter(e => areaOf(e) === a).length)]).filter(r => r[1] !== '0'); rows.push(['المجموع', String(list.length)]);
@@ -517,7 +548,7 @@ function monthlyDoc(p, list) {
   ] };
 }
 function portfolioDoc(p, list) {
-  const blocks = [{ t: 'cover', x: 'ملف الإنجازات', sub: CFG.school.job, rows: coverRows(p), tiles: summaryTiles(list) },
+  const blocks = [{ t: 'cover', x: 'ملف الإنجازات', sub: jobTitle(), rows: coverRows(p), tiles: summaryTiles(list) },
     { t: 'h1', x: 'ملخص حسب أهداف تقييم الأداء' },
     { t: 'p', x: `يضم هذا الملف (${list.length}) نشاطاً موثقاً بالشواهد المصورة خلال ${p.name}، مصنفة حسب أهداف استمارة تقييم الأداء الوظيفي.` },
     { t: 'table', head: ['هدف تقييم الأداء', 'عدد الأنشطة'], w: [4.2, 1], center: [1], rows: CFG.goals.map(g => [g.name, String(list.filter(e => goalOf(e) === g).length)]) }];
@@ -537,7 +568,7 @@ function portfolioDoc(p, list) {
 function finalDoc(p, list) { // مرتبة حسب المجالات إن وُجدت، وإلا حسب التصنيفات
   const byDom = DOMAINS.length > 0, groups = byDom ? DOMAINS : AREAS, gOf = e => byDom ? domainOf(e) : areaOf(e), label = byDom ? DL() : 'التصنيف';
   const none = list.filter(e => !gOf(e));
-  const blocks = [{ t: 'cover', x: 'مادة التقرير الختامي', sub: CFG.school.program || CFG.school.job, rows: coverRows(p), tiles: summaryTiles(list) },
+  const blocks = [{ t: 'cover', x: 'مادة التقرير الختامي', sub: CFG.school.program || jobTitle(), rows: coverRows(p), tiles: summaryTiles(list) },
     { t: 'h1', x: `ملخص حسب ${byDom ? 'المجالات' : 'التصنيفات'}` },
     { t: 'table', head: [label, 'الأنشطة', 'الشواهد'], w: [4, 1, 1], center: [1, 2], boldLast: true,
       rows: groups.map(d => { const L = list.filter(e => gOf(e) === d); return [d.name, String(L.length), String(photoTotal(L))]; })
@@ -600,22 +631,61 @@ const gpsCache = {};
 function distM(a, b) { const R = 6371000, r = x => x * Math.PI / 180, dLa = r(b[0] - a[0]), dLo = r(b[1] - a[1]);
   const h = Math.sin(dLa / 2) ** 2 + Math.cos(r(a[0])) * Math.cos(r(b[0])) * Math.sin(dLo / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); }
 function syncScanPrefs() { if (!NATIVE || !NATIVE.setScanPrefs) return; const [sh, sm] = S.scan.start.split(':').map(Number), [eh, em] = S.scan.end.split(':').map(Number); try { NATIVE.setScanPrefs(S.scan.on, sh, sm, eh, em); } catch (e) {} }
-// يجمع صور آخر 7 أيام الملتقطة في أيام الدوام ووقته، ويستبعد لقطات الشاشة وصور التطبيقات والصور البعيدة عن المدرسة
-function scanPhotos() {
+// الفترة التي تُفحص صورها: يختارها المستخدم من شاشة «صور الدوام»
+const RANGES = { today: 'اليوم', d7: 'آخر 7 أيام', d30: 'آخر 30 يوماً', sem: 'هذا الفصل' };
+let scanCustom = null; // {from, to} فترة محددة بالتاريخ
+function scanRange(k) {
+  if (!k && scanCustom) return { from: parse(scanCustom.from).getTime(), to: parse(scanCustom.to).getTime() + 864e5 - 1, name: `من ${fmtShort(scanCustom.from)} إلى ${fmtShort(scanCustom.to)}` };
+  k = k || (RANGES[S.scan.range] ? S.scan.range : 'd7'); const d = new Date(); d.setHours(0, 0, 0, 0); let from = new Date(d);
+  if (k === 'd7' || k === 'd30') from.setDate(d.getDate() - (k === 'd7' ? 7 : 30));
+  if (k === 'sem') { const P = periods(); from = parse(today() >= P.s2.from ? P.s2.from : P.s1.from); }
+  return { from: from.getTime(), to: Date.now(), name: RANGES[k] };
+}
+const onDuty = t => { if (S.scan.any) return true; const d = new Date(t), m = d.getHours() * 60 + d.getMinutes(); return WORKDAYS.includes(d.getDay()) && m >= mins(S.scan.start) && m <= mins(S.scan.end); };
+function groupPhotos(L) { // كل مجموعة صور متقاربة في الوقت (45 دقيقة) غالباً نشاط واحد
+  const out = []; for (const x of [...L].sort((a, b) => a.t - b.t)) { const g = out[out.length - 1];
+    if (g && iso(new Date(x.t)) === g.day && x.t - g.to <= 45 * 60000) { g.items.push(x); g.to = x.t; } else out.push({ day: iso(new Date(x.t)), from: x.t, to: x.t, items: [x] }); }
+  return out.reverse();
+}
+// يجمع صور الفترة الملتقطة في وقت الدوام، ويستبعد لقطات الشاشة وصور التطبيقات والصور البعيدة عن المدرسة
+async function scanPhotos(R, onStep) {
   if (!HAS_SCAN) return null;
   const perm = NATIVE.mediaPerm(); if (perm === 'none') return { perm, groups: [], far: [] };
-  const from = new Date(); from.setHours(0, 0, 0, 0); from.setDate(from.getDate() - 7);
-  let list = []; try { list = JSON.parse(NATIVE.scan(String(from.getTime()), String(Date.now()))); } catch (e) {}
-  const a = mins(S.scan.start), b = mins(S.scan.end);
-  list = list.filter(x => { const d = new Date(x.t), m = d.getHours() * 60 + d.getMinutes(), src = x.b + ' ' + x.p;
-    return !SEEN[x.id] && WORKDAYS.includes(d.getDay()) && m >= a && m <= b && !SHOT.test(src) && (S.scan.wa || !MSG.test(src)); });
+  let list = []; try { list = JSON.parse(NATIVE.scan(String(R.from), String(R.to))); } catch (e) {}
+  list = list.filter(x => { const src = x.b + ' ' + x.p; return !SEEN[x.id] && onDuty(x.t) && !SHOT.test(src) && (S.scan.wa || !MSG.test(src)); });
   const need = list.map(x => x.id).filter(id => !(id in gpsCache));
-  if (need.length) { let g = {}; try { g = JSON.parse(NATIVE.gps(JSON.stringify(need))); } catch (e) {} for (const id of need) gpsCache[id] = g[id] || null; }
+  for (let i = 0; i < need.length; i += 40) { // على دفعات حتى لا تتجمد الشاشة في الفترات الطويلة
+    const part = need.slice(i, i + 40); let g = {}; try { g = JSON.parse(NATIVE.gps(JSON.stringify(part))); } catch (e) {} for (const id of part) gpsCache[id] = g[id] || null;
+    if (need.length > 40) { if (onStep && !onStep(Math.min(i + 40, need.length), need.length)) return null; await new Promise(r => setTimeout(r, 0)); }
+  }
   for (const x of list) x.far = !!(S.scan.school && gpsCache[x.id] && distM(S.scan.school, gpsCache[x.id]) > 500);
-  const group = L => { const out = []; for (const x of L) { const g = out[out.length - 1];
-    if (g && iso(new Date(x.t)) === g.day && x.t - g.to <= 45 * 60000) { g.items.push(x); g.to = x.t; } else out.push({ day: iso(new Date(x.t)), from: x.t, to: x.t, items: [x] }); }
-    return out.reverse(); };
-  return { perm, groups: group(list.filter(x => !x.far)), far: group(list.filter(x => x.far)) };
+  return { perm, groups: groupPhotos(list.filter(x => !x.far)), far: groupPhotos(list.filter(x => x.far)) };
+}
+// ---------- نسخة الويب (آيفون): المتصفح لا يقرأ الاستوديو وحده، فيختار المستخدم صور الفترة دفعة واحدة ونرتبها بوقت التصوير المحفوظ داخل كل صورة ----------
+let PICKED = []; // {id, t, file} تبقى ما دام التطبيق مفتوحاً
+async function takenAt(file) { // وقت التصوير من بيانات EXIF (في JPEG وHEIC)
+  try {
+    const b = new Uint8Array(await file.slice(0, 1 << 20).arrayBuffer()), v = new DataView(b.buffer);
+    for (let i = 0; i < b.length - 20; i++) {
+      if (b[i] !== 0x45 || b[i + 1] !== 0x78 || b[i + 2] !== 0x69 || b[i + 3] !== 0x66 || b[i + 4] || b[i + 5]) continue; // Exif\0\0
+      const o = i + 6, le = b[o] === 0x49; if (!le && b[o] !== 0x4D) continue; if (v.getUint16(o + 2, le) !== 42) continue;
+      const tag = (at, want) => { for (let n = v.getUint16(o + at, le), k = 0; k < n; k++) { const p = o + at + 2 + k * 12; if (v.getUint16(p, le) === want) return v.getUint32(p + 8, le); } return 0; };
+      const i0 = v.getUint32(o + 4, le), ex = tag(i0, 0x8769), at = (ex && (tag(ex, 0x9003) || tag(ex, 0x9004))) || tag(i0, 0x0132); if (!at) return null;
+      const m = /^(\d{4}):(\d\d):(\d\d) (\d\d):(\d\d):(\d\d)/.exec(String.fromCharCode(...b.subarray(o + at, o + at + 19)));
+      return m && +m[1] > 1990 ? new Date(+m[1], m[2] - 1, +m[3], +m[4], +m[5], +m[6]).getTime() : null;
+    }
+  } catch (e) {}
+  return null;
+}
+async function addPicked(files) {
+  let seen = 0;
+  for (const f of files) { const t = await takenAt(f), id = `w:${t || ''}:${f.name}:${f.size}`;
+    if (SEEN[id]) { seen++; continue; } if (!PICKED.some(x => x.id === id)) PICKED.push({ id, t, file: f }); }
+  if (seen) toast(`تجاوزت ${seen} صورة سبق أن وثّقتها أو استبعدتها`, 4000);
+}
+function pickedPhotos(R) {
+  const L = PICKED.filter(x => !SEEN[x.id]), ok = x => x.t >= R.from && x.t <= R.to && onDuty(x.t), dated = L.filter(x => x.t), un = L.filter(x => !x.t);
+  return { perm: 'full', groups: groupPhotos(dated.filter(ok)), far: groupPhotos(dated.filter(x => !ok(x))).concat(un.length ? [{ day: today(), from: 0, to: 0, items: un }] : []) };
 }
 window.onMediaPermission = state => { toast(state === 'none' ? 'لم يُمنح الإذن. يمكنك تفعيله لاحقاً من الإعدادات.' : '✅ تم. سيفحص التطبيق صور أيام الدوام.'); route(); };
 function learnSchool(ids) { // أول مرة توثّق صوراً عليها موقع: يُحفظ موقع المدرسة
@@ -636,7 +706,9 @@ async function home() {
   <button class="big" onclick="location.hash='#/new'"><span class="ic">📸</span><span><b>وثّق نشاطاً جديداً</b><span>صور + عنوان، والباقي عليّ</span></span></button>
   <div class="stats"><div class="stat"><b>${mon.length}</b><span>هذا الشهر</span></div><div class="stat"><b>${semL.length}</b><span>هذا الفصل</span></div><div class="stat"><b>${yearL.length}</b><span>هذا العام</span></div></div>`;
   const last = all[0];
-  if (HAS_SCAN && S.scan.on) html += '<div id="inboxCard"></div>';
+  scanCustom = null; if (HAS_SCAN && S.scan.on) html += '<div id="inboxCard"></div>';
+  if (needsSubject() && !S.subject || !S.name) html += `<div class="tip">✍️ أكمل ${[!S.name && 'اسمك', needsSubject() && !S.subject && 'المادة التي تدرّسها'].filter(Boolean).join(' و')} ليظهر في الوصف. <a href="#/settings">من الإعدادات</a></div>`;
+  if (MOBILE_WEB) html += '<a class="rep" href="#/inbox" style="text-decoration:none;color:inherit"><span class="ic">📥</span><span><b>اجمع صور الأسبوع</b><span>اختر صورك دفعة واحدة، وأقسمها لك حسب اليوم والوقت لتوثّق كل نشاط بضغطة.</span></span></a>';
   if (MOBILE_WEB && !STANDALONE && !S.pwaHide) html += `<div class="tip" id="pwa">📲 <b>ثبّت يومياتي على شاشتك الرئيسية</b> حتى يفتح كتطبيق ويعمل دون إنترنت وتبقى بياناتك محفوظة: ${IOS ? 'اضغط زر المشاركة <b>⎋</b> في Safari ثم <b>إضافة إلى الشاشة الرئيسية</b>.' : 'من قائمة المتصفح <b>⋮</b> اختر <b>تثبيت التطبيق</b> أو <b>إضافة إلى الشاشة الرئيسية</b>.'} <a href="javascript:void(0)" id="pwaX">إخفاء</a></div>`;
   if (HAS_FOLDER && !OD.at) html += `<button class="rep" id="odset"><span class="ic">☁️</span><span><b>اربط التطبيق بمجلد OneDrive</b><span>مجلد لكل نشاط بصوره وتوثيقه ونشراته، وأسماء المعلمين والطلبة من ملف Excel.</span></span></button>`;
   if (HAS_FOLDER && !odRoot && OD.at) html += `<button class="rep" id="odgo"><span class="ic">☁️</span><span><b>مزامنة مجلد OneDrive</b><span>اضغط واسمح بالوصول للمجلد، فأقرأ الخطط وملفات الهاتف وأحدّث مجلد التوثيق.</span></span></button>`;
@@ -656,7 +728,7 @@ async function home() {
   if ($('#pwaX')) $('#pwaX').onclick = () => { S.pwaHide = true; saveS(); $('#pwa').remove(); };
   if ($('#odset')) $('#odset').onclick = () => { location.hash = '#/settings'; setTimeout(() => { const b = $('#odpick'); if (b) b.scrollIntoView({ block: 'center' }); }, 150); };
   if ($('#odgo')) $('#odgo').onclick = ev => busy(ev.currentTarget, odNow);
-  if ($('#inboxCard')) setTimeout(() => { const box = $('#inboxCard'); if (!box) return; const r = scanPhotos();
+  if ($('#inboxCard')) setTimeout(async () => { const box = $('#inboxCard'); if (!box) return; const r = await scanPhotos(scanRange(S.scan.range === 'today' ? 'today' : 'd7')); if (!document.body.contains(box)) return;
     if (r.perm === 'none') box.innerHTML = `<div class="card"><h3>📷 دعني أفحص صور الدوام</h3><p class="mut" style="margin:0 0 8px">أجمع لك يومياً الصور التي التقطتها في المدرسة وقت الدوام، فلا يضيع نشاط بلا توثيق.</p><button class="btn pri w" id="perm">السماح بالوصول إلى الصور</button></div>`;
     else { const n = r.groups.reduce((s, g) => s + g.items.length, 0); if (n) box.innerHTML = `<a class="big" href="#/inbox" style="background:#b45309;text-decoration:none"><span class="ic">📥</span><span><b>${n} صورة من أيام الدوام بانتظارك</b><span>${r.groups.length === 1 ? 'في مجموعة واحدة' : r.groups.length === 2 ? 'في مجموعتين' : `في ${r.groups.length} مجموعات`}. صنّفها ووثّقها</span></span></a>`; }
     const pb = $('#perm'); if (pb) pb.onclick = () => NATIVE.requestMedia(); }, 50);
@@ -696,7 +768,7 @@ async function form(id) {
   <div class="step"><i>1</i> الصور</div>
   <div class="row"><button class="btn pri" id="camBtn">📷 التقاط صورة</button><button class="btn soft" id="galBtn">🖼️ من المعرض</button></div>
   <input type="file" accept="image/*" capture="environment" id="cam" hidden><input type="file" accept="image/*" multiple id="gal" hidden>
-  ${HAS_SCAN && !id ? '<a class="btn w" href="#/inbox" style="margin-top:8px">📥 اختر من صور الدوام المجمّعة</a>' : ''}
+  ${!id ? `<a class="btn w" href="#/inbox" style="margin-top:8px">📥 ${HAS_SCAN ? 'اختر من صور الدوام المجمّعة' : 'اجمع صور فترة وقسّمها إلى أنشطة'}</a>` : ''}
   <div class="thumbs" id="thumbs"></div>
   <div id="aiTip"></div><div id="aiSum"></div>
   <div class="row ${F.photos.length ? '' : 'hidden'}" id="aiRow" style="margin-top:8px"><button class="btn soft" id="aiSort">✨ فرز ذكي</button><button class="btn soft" id="aiFaces">🙂 طمس الوجوه</button></div>
@@ -875,7 +947,7 @@ async function exportLog(p, list) {
 // كشوف متابعة الإنجاز (Excel): عامة لكل الوظائف، ومعها أوراق التمكين الرقمي لاختصاصي تكنولوجيا التعليم فقط
 async function followup(p, list) {
   const wb = XLSX.utils.book_new(); wb.Workbook = { Views: [{ RTL: true }] };
-  const add = (name, title, rows, widths) => { const ws = XLSX.utils.aoa_to_sheet([[title], [`${CFG.school.ar2} · ${S.name}${CFG.school.job ? ' (' + CFG.school.job + ')' : ''}`], [`الفترة: ${p.name} من ${p.from} إلى ${p.to}`], []].concat(rows));
+  const add = (name, title, rows, widths) => { const ws = XLSX.utils.aoa_to_sheet([[title], [`${CFG.school.ar2} · ${S.name}${jobTitle() ? ' (' + jobTitle() + ')' : ''}`], [`الفترة: ${p.name} من ${p.from} إلى ${p.to}`], []].concat(rows));
     ws['!cols'] = widths.map(w => ({ wch: w })); ws['!views'] = [{ RTL: true }]; XLSX.utils.book_append_sheet(wb, ws, name); };
   const has = (e, a) => e.aud.includes(a), cnt = (L, a) => L.filter(e => has(e, a)).length;
   const uniq = (L, t) => new Set(L.flatMap(e => (e.ben || []).filter(k => k[0] === t))).size;
@@ -922,40 +994,63 @@ async function followup(p, list) {
   await deliver(safeName(`كشوف متابعة الإنجاز - ${p.name}`) + '.xlsx', new Blob([XLSX.write(wb, { bookType: 'xlsx', type: 'array' })]), XLSX_MIME);
 }
 
+let inboxRun = 0;
 async function inbox() {
+  const run = ++inboxRun, live = () => run === inboxRun && location.hash === '#/inbox';
   setHead('صور الدوام', true);
-  if (!HAS_SCAN) { V().innerHTML = '<div class="empty"><div class="e">📷</div>هذه الميزة تعمل في تطبيق الهاتف فقط.</div>'; return; }
-  V().innerHTML = '<div class="empty"><span class="spin" style="border-color:var(--pri);border-top-color:transparent"></span><br>أفحص صورك…</div>';
+  const cur = scanCustom ? 'custom' : RANGES[S.scan.range] ? S.scan.range : 'd7', R = scanRange(), c0 = scanCustom || { from: iso(new Date(R.from)), to: today() };
+  V().innerHTML = `<div class="card"><h3>🗓️ ${HAS_SCAN ? 'افحص صور' : 'صور'} أي فترة؟</h3>
+    <div class="chips">${Object.entries(RANGES).map(([k, n]) => `<button class="chip ${cur === k ? 'on' : ''}" data-r="${k}">${n}</button>`).join('')}<button class="chip ${cur === 'custom' ? 'on' : ''}" data-r="custom">📅 فترة محددة</button></div>
+    <div class="row ${cur === 'custom' ? '' : 'hidden'}"><div style="flex:1"><label class="f">من</label><input type="date" id="rf" value="${c0.from}" max="${today()}"></div><div style="flex:1"><label class="f">إلى</label><input type="date" id="rt2" value="${c0.to}" max="${today()}"></div></div>
+    <details class="more" ${S.scanOpen ? 'open' : ''} id="rh"><summary>⏰ ${S.scan.any ? 'كل الأيام والأوقات' : `الأحد إلى الخميس، من <bdi>${S.scan.start}</bdi> إلى <bdi>${S.scan.end}</bdi>`}</summary>
+      <div class="sw" style="margin-top:8px"><span>كل الأيام والأوقات (فعاليات مسائية أو في الإجازة)</span><input type="checkbox" id="rany" ${S.scan.any ? 'checked' : ''}></div>
+      <div class="row ${S.scan.any ? 'hidden' : ''}"><div style="flex:1"><label class="f">من الساعة</label><input type="time" id="rs1" value="${S.scan.start}"></div><div style="flex:1"><label class="f">إلى الساعة</label><input type="time" id="re1" value="${S.scan.end}"></div></div></details></div>
+    ${HAS_SCAN ? '' : `<button class="btn pri w" id="wpick">🖼️ ${PICKED.length ? 'أضف صوراً أخرى' : 'اختر صور هذه الفترة من الاستوديو'}</button><input type="file" accept="image/*" multiple id="wfile" hidden>
+    <p class="hint">${IOS ? 'اسحب إصبعك على الصور لتحديد عدد كبير بسرعة، ثم اضغط <b>إضافة</b>. ' : ''}لا داعي لفرزها: أرتبها حسب وقت تصويرها، وأفصل ما كان خارج الفترة أو الدوام. تبقى الصور على جهازك.</p>`}
+    <div id="gs"><div class="empty"><span class="spin" style="border-color:var(--pri);border-top-color:transparent"></span><br><span id="stp">أفحص صورك…</span></div></div>`;
+  V().querySelectorAll('[data-r]').forEach(b => b.onclick = () => { if (b.dataset.r === 'custom') scanCustom = c0; else { scanCustom = null; S.scan.range = b.dataset.r; saveS(); } inbox(); });
+  const dates = () => { const x = $('#rf').value, y = $('#rt2').value; if (!x || !y) return; scanCustom = x <= y ? { from: x, to: y } : { from: y, to: x }; inbox(); };
+  $('#rf').onchange = dates; $('#rt2').onchange = dates;
+  const hours = () => { S.scan.any = $('#rany').checked; S.scan.start = $('#rs1').value || '06:30'; S.scan.end = $('#re1').value || '14:30'; saveS(); syncScanPrefs(); inbox(); };
+  for (const q of ['#rany', '#rs1', '#re1']) $(q).onchange = hours;
+  $('#rh').ontoggle = () => { S.scanOpen = $('#rh') ? $('#rh').open : false; };
+  if (!HAS_SCAN) { $('#wpick').onclick = () => $('#wfile').click();
+    $('#wfile').onchange = async e => { const fs = [...e.target.files]; if (!fs.length) return; $('#gs').innerHTML = `<div class="empty"><span class="spin" style="border-color:var(--pri);border-top-color:transparent"></span><br>أرتب ${fs.length} صورة…</div>`; await addPicked(fs); if (live()) inbox(); }; }
   await new Promise(r => setTimeout(r, 30));
-  const r = scanPhotos();
-  if (r.perm === 'none') { V().innerHTML = `<div class="empty"><div class="e">📷</div><p>أحتاج إذناً لرؤية صورك حتى أجمع صور الدوام. لا يخرج شيء من هاتفك.</p><button class="btn pri" id="perm">السماح بالوصول إلى الصور</button></div>`; $('#perm').onclick = () => NATIVE.requestMedia(); return; }
-  const card = (g, gi, far) => `<div class="card" data-g="${far ? 'f' : 'n'}${gi}"><div class="sw"><h3 style="margin:0">${fmtDate(g.day)}</h3><span class="mut">${g.items.length} صورة</span></div>
-    <p class="mut" style="margin:0 0 4px">${fmtTime(g.from)}${g.to !== g.from ? ' – ' + fmtTime(g.to) : ''}</p>
-    <div class="thumbs">${g.items.map(x => `<div data-id="${x.id}" class="pick"><img alt=""><button class="xb" aria-label="استبعاد">✕</button></div>`).join('')}</div>
+  const r = HAS_SCAN ? await scanPhotos(R, (n, all) => { if (live()) $('#stp').textContent = `أفحص صورك… ${n} من ${all}`; return live(); }) : pickedPhotos(R);
+  if (!r || !live()) return;
+  const G = $('#gs'), total = L => L.reduce((s, g) => s + g.items.length, 0);
+  if (!HAS_SCAN && !PICKED.length) { G.innerHTML = ''; return; }
+  if (r.perm === 'none') { G.innerHTML = `<div class="empty"><div class="e">📷</div><p>أحتاج إذناً لرؤية صورك حتى أجمع صور الدوام. لا يخرج شيء من هاتفك.</p><button class="btn pri" id="perm">السماح بالوصول إلى الصور</button></div>`; $('#perm').onclick = () => NATIVE.requestMedia(); return; }
+  const card = (g, key) => `<div class="card" data-g="${key}"><div class="sw"><h3 style="margin:0">${g.from ? fmtDate(g.day) : 'صور بلا تاريخ تصوير'}</h3><span class="mut">${g.items.length} صورة</span></div>
+    <p class="mut" style="margin:0 0 4px">${g.from ? fmtTime(g.from) + (g.to !== g.from ? ' – ' + fmtTime(g.to) : '') : 'مثل صور واتساب ولقطات الشاشة. حدّد التاريخ بنفسك عند التوثيق.'}</p>
+    <div class="thumbs">${g.items.map(x => `<div data-id="${esc(x.id)}" class="pick"><img alt=""><button class="xb" aria-label="استبعاد">✕</button></div>`).join('')}</div>
     <div class="row" style="margin-top:10px"><button class="btn pri" data-doc>📝 وثّقها</button><button class="btn" data-skip>🚫 ليست للعمل</button></div></div>`;
-  let html = `<div class="tip">جمعت لك صور آخر 7 أيام دوام (من <bdi>${S.scan.start}</bdi> إلى <bdi>${S.scan.end}</bdi>) في مجموعات حسب وقت التقاطها. <b>اضغط أي صورة لاستبعادها</b>، ثم وثّق المجموعة أو اضغط «ليست للعمل».</div>`;
+  let html = r.groups.length ? `<div class="tip">وجدت <b>${total(r.groups)}</b> صورة (${R.name}) مقسّمة حسب وقت التقاطها. <b>اضغط أي صورة لاستبعادها</b>، ثم وثّق المجموعة أو اضغط «ليست للعمل».</div>` : '';
   if (r.perm === 'partial') html += `<div class="alert">سمحت للتطبيق بصور محددة فقط، فلن أرى صورك الجديدة. <button class="btn" id="perm" style="margin-top:6px">السماح بكل الصور</button></div>`;
-  html += r.groups.length ? r.groups.map((g, i) => card(g, i, false)).join('') : '<div class="empty"><div class="e">👍</div>لا توجد صور جديدة من أيام الدوام.</div>';
-  if (r.far.length) html += `<details class="more"><summary>📍 صور التُقطت بعيداً عن المدرسة (${r.far.reduce((s, g) => s + g.items.length, 0)})</summary>${r.far.map((g, i) => card(g, i, true)).join('')}</details>`;
-  html += `<p class="hint">تُستبعد تلقائياً: الصور خارج أيام الدوام ووقته، ولقطات الشاشة${S.scan.wa ? '' : '، وصور واتساب والتطبيقات الأخرى'}${S.scan.school ? '، والصور البعيدة عن المدرسة' : ''}. غيّر ذلك من ⚙️ الإعدادات.</p>`;
-  V().innerHTML = html;
+  html += r.groups.length ? '<div id="gl"></div><button class="btn w" id="gm" style="margin-bottom:10px"></button>' : '<div class="empty"><div class="e">👍</div>لا توجد صور جديدة في هذه الفترة. جرّب فترة أطول أو غيّر الوقت.</div>';
+  if (r.far.length) html += `<details class="more" id="gf"><summary>${HAS_SCAN ? '📍 صور التُقطت بعيداً عن المدرسة' : '🗂️ صور خارج الفترة أو الوقت، أو بلا تاريخ'} (${total(r.far)})</summary><div></div></details>`;
+  if (HAS_SCAN) html += `<p class="hint">تُستبعد تلقائياً: لقطات الشاشة${S.scan.wa ? '' : '، وصور واتساب والتطبيقات الأخرى'}${S.scan.school ? '، والصور البعيدة عن المدرسة' : ''}. غيّر ذلك من ⚙️ الإعدادات.</p>`;
+  G.innerHTML = html;
   const pb = $('#perm'); if (pb) pb.onclick = () => NATIVE.requestMedia();
-  // معاينات الصور تُحمّل واحدة واحدة حتى تبقى الشاشة سريعة
-  const imgs = [...V().querySelectorAll('.pick')]; let k = 0;
-  const next = () => { if (k >= imgs.length) { inboxQuality(); return; } if (!document.body.contains(imgs[k])) return; const el = imgs[k++]; try { el.querySelector('img').src = NATIVE.thumb(el.dataset.id); } catch (e) {} setTimeout(next, 0); };
-  next();
-  async function inboxQuality() { // المهتزة والمكررة تُستبعد مبدئياً (اضغطها لإرجاعها)
-    for (const c of V().querySelectorAll('[data-g]')) {
-      const L = []; for (const el of c.querySelectorAll('.pick')) { const u = el.querySelector('img').src; if (u.startsWith('data:')) try { L.push({ id: el.dataset.id, q: await AI.quality(u), el }); } catch (e) {} }
-      const r = AI.rank(L);
-      for (const x of L) { const y = r[x.id];
-        if (y.blurry || y.dupOf) { x.el.classList.add('out'); x.el.insertAdjacentHTML('beforeend', `<span class="bdg bad">${y.blurry ? '〰️ مهتزة' : '⧉ مكررة'}</span>`); }
-        else if (y.best) x.el.insertAdjacentHTML('beforeend', '<span class="bdg">⭐ الأوضح</span>'); }
-    }
+  // المجموعات تُعرض 10 فـ10، ومعاينات الصور تُحمّل واحدة واحدة، حتى تبقى الشاشة سريعة في الفترات الطويلة
+  let chain = Promise.resolve();
+  const add = (box, L, pre, at) => { box.insertAdjacentHTML('beforeend', L.map((g, i) => card(g, pre + (at + i))).join('')); L.forEach((g, i) => { const c = box.querySelector(`[data-g="${pre}${at + i}"]`); bind(c, g); chain = chain.then(() => fill(c, g)); }); };
+  let shown = 0; const more = () => { const L = r.groups.slice(shown, shown + 10); add($('#gl'), L, 'n', shown); shown += L.length; const left = r.groups.length - shown; $('#gm').classList.toggle('hidden', !left); $('#gm').textContent = `عرض مجموعات أقدم (${left})`; };
+  if (r.groups.length) { $('#gm').onclick = more; more(); }
+  if (r.far.length) $('#gf').addEventListener('toggle', () => { const b = $('#gf > div'); if (!b.firstChild) add(b, r.far, 'f', 0); });
+  async function fill(c, g) { // المعاينات، ثم استبعاد المهتزة والمكررة مبدئياً (اضغطها لإرجاعها)
+    const els = [...c.querySelectorAll('.pick')], L = [];
+    for (let i = 0; i < els.length; i++) { if (!document.body.contains(c)) return; const x = g.items[i], im = els[i].querySelector('img');
+      try { im.src = x.file ? x.th || (x.th = await shrink(x.file, 320)) : NATIVE.thumb(x.id); } catch (e) {} await new Promise(r => setTimeout(r, 0)); }
+    for (const el of els) { const u = el.querySelector('img').src; if (u.startsWith('data:')) try { L.push({ id: el.dataset.id, q: await AI.quality(u), el }); } catch (e) {} }
+    const k = AI.rank(L);
+    for (const x of L) { const y = k[x.id];
+      if (y.blurry || y.dupOf) { x.el.classList.add('out'); x.el.insertAdjacentHTML('beforeend', `<span class="bdg bad">${y.blurry ? '〰️ مهتزة' : '⧉ مكررة'}</span>`); }
+      else if (y.best) x.el.insertAdjacentHTML('beforeend', '<span class="bdg">⭐ الأوضح</span>'); }
   }
-  V().querySelectorAll('.pick').forEach(el => el.onclick = () => el.classList.toggle('out'));
-  V().querySelectorAll('[data-g]').forEach(c => {
-    const key = c.dataset.g, g = (key[0] === 'f' ? r.far : r.groups)[+key.slice(1)];
+  function bind(c, g) {
+    c.querySelectorAll('.pick').forEach(el => el.onclick = () => el.classList.toggle('out'));
     c.querySelector('[data-skip]').onclick = () => { for (const x of g.items) SEEN[x.id] = 'x'; saveSeen(); c.remove(); toast('استُبعدت المجموعة'); };
     c.querySelector('[data-doc]').onclick = ev => busy(ev.currentTarget, async () => {
       const keep = [...c.querySelectorAll('.pick')].filter(el => !el.classList.contains('out')).map(el => el.dataset.id);
@@ -964,17 +1059,18 @@ async function inbox() {
       const old = JSON.parse(localStorage.getItem('yw-draft') || 'null');
       if (old && (old.title || old.photos.length) && !(await ask('لديك مسودة توثيق لم تُحفظ. استبدالها بهذه الصور؟', 'استبدال', 'إلغاء'))) return;
       const photos = []; let failed = 0;
-      for (const id of keep) { const u = NATIVE.loadPhoto(id); if (!u) { failed++; continue; } const pid = uid('ph'); await putPhoto(pid, u); photoCache.set(pid, u); photos.push(pid); }
+      for (const id of keep) { let u = ''; try { u = HAS_SCAN ? NATIVE.loadPhoto(id) : await shrink(g.items.find(x => x.id === id).file); } catch (e) {} if (!u) { failed++; continue; } const pid = uid('ph'); await putPhoto(pid, u); photoCache.set(pid, u); photos.push(pid); }
       for (const id of drop) SEEN[id] = 'x'; saveSeen();
       if (failed) toast(`تعذرت قراءة ${failed} صورة`);
       draftNew({ date: g.day, photos, media: keep }); location.hash = '#/new';
     });
-  });
+  }
 }
 
 const HELP = [
   ['📸 كيف أوثّق نشاطاً؟', `<ol><li>اضغط <b>➕ توثيق</b> في الأسفل، أو الزر الأخضر في الرئيسية.</li><li><b>التقاط صورة</b> يفتح الكاميرا، و<b>من المعرض</b> يتيح اختيار عدة صور معاً.</li><li>اكتب ماذا فعلت في سطر واحد، مثل: «تدريب الطلبة على البوابة التعليمية».</li><li>التطبيق يقترح <b>المجال</b> (عليه علامة «مقترح»)، ويقترح النشاط المرتبط من الخطة، ويكتب <b>الوصف الرسمي</b>.</li><li>اضغط <b>💾 حفظ النشاط</b>.</li></ol>لا تقلق إذا خرجت من التطبيق في المنتصف: ما كتبته يُحفظ تلقائياً كمسودة.`],
-  ['📥 فحص صور الدوام', `يجمع التطبيق الصور التي التقطتها في <b>أيام الدوام (الأحد إلى الخميس) ووقته</b> خلال آخر 7 أيام، ويقسمها إلى مجموعات حسب وقت التقاطها (كل مجموعة غالباً نشاط واحد).<ul><li>يستبعد تلقائياً لقطات الشاشة وصور واتساب والتطبيقات الأخرى.</li><li>بعد أول توثيق لصور عليها موقع، يحفظ موقع المدرسة ويفصل الصور الملتقطة بعيداً عنها في قسم مستقل.</li><li>اضغط أي صورة لاستبعادها، ثم <b>وثّقها</b> أو <b>ليست للعمل</b>. ما تستبعده لا يظهر مرة أخرى.</li></ul>يتم الفحص على هاتفك فقط، ولا تُرفع أي صورة إلى أي مكان. ووقت الدوام قابل للتعديل من ⚙️ الإعدادات.`],
+  HAS_SCAN ? ['📥 فحص صور الدوام', `يجمع التطبيق الصور التي التقطتها في <b>أيام الدوام ووقته</b>، ويقسمها إلى مجموعات حسب وقت التقاطها (كل مجموعة غالباً نشاط واحد).<ul><li><b>أنت تحدد الفترة</b> أعلى الشاشة: اليوم، أو آخر 7 أيام، أو 30 يوماً، أو هذا الفصل، أو من تاريخ إلى تاريخ. ومن ⏰ تغيّر ساعات الدوام أو تختار كل الأيام والأوقات.</li><li>يستبعد تلقائياً لقطات الشاشة وصور واتساب والتطبيقات الأخرى.</li><li>بعد أول توثيق لصور عليها موقع، يحفظ موقع المدرسة ويفصل الصور الملتقطة بعيداً عنها في قسم مستقل.</li><li>اضغط أي صورة لاستبعادها، ثم <b>وثّقها</b> أو <b>ليست للعمل</b>. ما تستبعده لا يظهر مرة أخرى.</li></ul>يتم الفحص على هاتفك فقط، ولا تُرفع أي صورة إلى أي مكان.`]
+    : ['📥 جمع صور فترة في الآيفون', `لا يسمح المتصفح للتطبيق بفتح الاستوديو وحده، لذلك تختار أنت الصور مرة واحدة والباقي على التطبيق:<ol><li>من الرئيسية اضغط <b>اجمع صور الأسبوع</b>، وحدّد الفترة.</li><li>اضغط <b>اختر صور هذه الفترة</b>، واسحب إصبعك على الصور لتحديدها بسرعة، ثم <b>إضافة</b>.</li><li>يقرأ التطبيق وقت تصوير كل صورة ويقسمها إلى مجموعات (كل مجموعة غالباً نشاط واحد)، ويفصل ما كان خارج الفترة أو الدوام، ويستبعد المهتزة والمكررة.</li><li>اضغط <b>وثّقها</b> على كل مجموعة.</li></ol>وثّق المجموعات قبل إغلاق التطبيق، وإلا أعدت اختيارها. ولا تُرفع أي صورة إلى أي مكان.`],
   ['🖼️ بعض الصور لا تُضاف؟', `يقرأ التطبيق كل أنواع صور الهاتف، ومنها HEIC (صور سامسونج وآيفون الحديثة) وWebP وPNG والصور الكبيرة جداً، ويحوّلها إلى JPEG مناسب لملف Word. إذا ظهرت رسالة «تعذرت قراءة صورة»، فغالباً الصورة محفوظة في السحابة وغير منزّلة على الهاتف: افتحها مرة في المعرض ثم أعد المحاولة.`],
   ['📄 كيف أُخرج ملف Word للنشاط؟', `افتح النشاط واضغط <b>📄 ملف التوثيق (Word)</b>. تظهر <b>معاينة</b> للملف كما سيُطبع، ثم اضغط <b>حفظ</b> أو <b>إرسال</b>. الملف فيه ترويسة الوزارة والمدرسة، وبيانات النشاط ووصفه وشواهده المصورة، وخانات توقيع للموظف والمسؤول المباشر ومدير المدرسة.`],
   ['🗂️ التصنيفات والمجالات والخطط', `من ⚙️ الإعدادات ← <b>التصنيفات والمجالات والأهداف والخطط</b>:<ul><li><b>التصنيف</b>: نوع عملك ويحدد هدف تقييم الأداء.</li><li><b>المجالات</b> (اختيارية): مثل مجالات برنامج التمكين الرقمي، وعليها يُبنى التقرير الختامي إن وُجدت.</li><li><b>الوظيفة</b>: غيّرها من نفس الصفحة لتحصل على تصنيفات وأهداف تناسب عملك (معلم، إدارة، إرشاد، ...).</li><li><b>الخطة التشغيلية</b> اختيارية، وتُستورد لكل عام دراسي.</li></ul>عدّل أي عنصر بالضغط عليه، أو صدّر <b>قالب Excel</b> وعدّله على الكمبيوتر ثم استورده.`],
@@ -1006,7 +1102,7 @@ const saveTomb = () => localStorage.setItem('yw-deleted', JSON.stringify(TOMB));
 const stamp = e => e.updated || e.created || '';
 async function exportBundle() {
   const photos = {}; for (const e of E) for (const p of pics(e)) photos[p] = await photo(p);
-  const st = { name: S.name, supervisor: S.supervisor, supervisorJob: S.supervisorJob, principal: S.principal };
+  const st = { name: S.name, subject: S.subject, fem: S.fem, supervisor: S.supervisor, supervisorJob: S.supervisorJob, principal: S.principal };
   const blob = new Blob([JSON.stringify({ app: 'yawmiyati', v: 2, at: new Date().toISOString(), settings: st, config: CFG, deleted: TOMB, entries: E, photos })], { type: 'application/json' });
   await deliver(`يومياتي - ملف نقل ${today()}.json`, blob, 'application/json');
 }
@@ -1024,7 +1120,7 @@ async function importBundle(f, quiet) {
   for (const e of rem) { for (const p of pics(e)) await delPhoto(p); await tx('entries', 'readwrite', s => s.delete(e.id)); }
   Object.assign(TOMB, del); saveTomb();
   if (cfgNewer) { CFG = d.config; saveCfg(); }
-  if (d.settings) for (const k of ['name', 'supervisor', 'supervisorJob', 'principal']) if (!S[k] && d.settings[k]) S[k] = d.settings[k];
+  if (d.settings) for (const k of ['name', 'subject', 'fem', 'supervisor', 'supervisorJob', 'principal']) if (!S[k] && d.settings[k]) S[k] = d.settings[k];
   saveS(); E = await tx('entries', 'readonly', s => s.getAll()); syncNative();
   if (!quiet) toast(`✅ تم الدمج. لديك الآن ${E.length} نشاطاً`);
 }
@@ -1034,6 +1130,9 @@ function settings() {
   const SC = CFG.school;
   V().innerHTML = `<div class="card"><h3>✍️ الأسماء في خانات التوقيع</h3>
     <label class="f">اسم الموظف</label><input type="text" id="sname" value="${esc(S.name)}" placeholder="اسمك كما يظهر في التوثيق">
+    <label class="f">اللقب</label><select id="sfem"><option value="">الأستاذ</option><option value="1" ${S.fem ? 'selected' : ''}>الأستاذة</option></select>
+    ${needsSubject() ? `<label class="f">المادة التي تدرّسها</label><input type="text" id="ssubj" list="subjL" value="${esc(S.subject)}" placeholder="مثال: التربية الفنية">${subjList()}` : ''}
+    <p class="hint">يبدأ الوصف هكذا: <b id="sprev"></b></p>
     <label class="f">اسم المسؤول المباشر</label><input type="text" id="ssup" value="${esc(S.supervisor)}">
     <label class="f">مسمى المسؤول المباشر (يظهر تحت اسمه)</label><input type="text" id="ssupj" value="${esc(S.supervisorJob)}" placeholder="مثال: مدير مساعد">
     <label class="f">اسم مدير المدرسة</label><input type="text" id="sprin" value="${esc(S.principal)}"></div>
@@ -1068,8 +1167,11 @@ function settings() {
     <div class="row"><div style="flex:1"><label class="f">بداية الدوام</label><input type="time" id="sst" value="${S.scan.start}"></div><div style="flex:1"><label class="f">نهاية الدوام</label><input type="time" id="sen" value="${S.scan.end}"></div></div>
     <div class="sw" style="margin-top:12px"><span>تضمين صور واتساب والتطبيقات الأخرى</span><input type="checkbox" id="swa" ${S.scan.wa ? 'checked' : ''}></div>
     <p class="hint" style="margin-top:10px">📍 موقع المدرسة: ${S.scan.school ? 'محفوظ ✓ <a href="javascript:void(0)" id="sclr">(إعادة الضبط)</a>' : 'يُحفظ تلقائياً عند توثيق أول صور تحمل موقعاً.'}</p></div>` : ''}`;
-  const bindS = (sel, k) => $(sel).oninput = e => { S[k] = e.target.value.trim(); saveS(); };
-  bindS('#sname', 'name'); bindS('#ssup', 'supervisor'); bindS('#ssupj', 'supervisorJob'); bindS('#sprin', 'principal');
+  const bindS = (sel, k) => $(sel).addEventListener('input', e => { S[k] = e.target.value.trim(); saveS(); });
+  const prev = () => { $('#sprev').textContent = `نظّم${S.fem ? 'ت' : ''} ${staff()} فعالية…`; }; prev();
+  $('#sfem').onchange = e => { S.fem = !!e.target.value; saveS(); prev(); };
+  if ($('#ssubj')) $('#ssubj').oninput = e => { S.subject = cleanSubject(e.target.value); saveS(); prev(); };
+  bindS('#sname', 'name'); bindS('#ssup', 'supervisor'); bindS('#ssupj', 'supervisorJob'); bindS('#sprin', 'principal'); $('#sname').addEventListener('input', prev);
   for (const k of ['ar1', 'ar2', 'en1', 'en2', 'job']) $('#' + k).oninput = e => { CFG.school[k] = e.target.value.trim(); saveCfg(); };
   $('#himg').onchange = async ev => { const f = ev.target.files[0]; if (!f) return; try { CFG.school.headerImg = await shrink(f); saveCfg(); toast('✅ ستُستخدم هذه الترويسة'); settings(); } catch (e) { toast('تعذرت قراءة الصورة'); } };
   if ($('#hclr')) $('#hclr').onclick = () => { delete CFG.school.headerImg; saveCfg(); settings(); };
@@ -1166,6 +1268,8 @@ function pickProfile(fromConfig) {
       const P = DEFAULTS.profiles.find(p => p.id === b.dataset.p); applyProfile(P.id);
       if (!P.job) { sheet(`<h3>${P.icon} مسماك الوظيفي</h3><input type="text" id="pj" placeholder="مثال: أمين مكتبة، فني مختبر، منسق"><button class="btn pri w" id="pok">متابعة</button>`, x => {
         x.querySelector('#pok').onclick = () => { CFG.school.job = x.querySelector('#pj').value.trim(); saveCfg(); closeSheet(); res(); if (fromConfig) config(); }; }); return; }
+      if (needsSubject()) { sheet(`<h3>${P.icon} ما المادة التي تدرّسها؟</h3><p class="mut">تظهر في الوصف: «نظّم معلم التربية الفنية الأستاذ …»</p><input type="text" id="psj" list="subjL" value="${esc(S.subject)}" placeholder="مثال: التربية الفنية">${subjList()}<button class="btn pri w" id="pok" style="margin-top:10px">متابعة</button>`, x => {
+        x.querySelector('#pok').onclick = () => { S.subject = cleanSubject(x.querySelector('#psj').value); saveS(); closeSheet(); res(); if (fromConfig) config(); }; }); return; }
       closeSheet(); res(); if (fromConfig) { toast('✅ تم: ' + P.name); config(); }
     });
   });
@@ -1179,22 +1283,24 @@ function welcome(replay) {
   let i = 0;
   const draw = () => {
     const last = i === TOUR.length;
-    const s = sheet(last ? `<div class="welcome"><div class="e">🙋</div><h3>لنبدأ</h3><p class="mut">هذه الأسماء تظهر في خانات التوقيع أسفل كل ملف (يمكن تغييرها لاحقاً من الإعدادات).</p></div>
+    const s = sheet(last ? `<div class="welcome"><div class="e">🙋</div><h3>لنبدأ</h3><p class="mut">هذه الأسماء تظهر في الوصف وفي خانات التوقيع أسفل كل ملف (يمكن تغييرها لاحقاً من الإعدادات).</p></div>
       <label class="f">وظيفتك</label><select id="wj">${DEFAULTS.profiles.map(p => `<option value="${p.id}" ${p.id === (CFG.profile || 'edtech') ? 'selected' : ''}>${p.icon} ${p.name}</option>`).join('')}</select>
       <input type="text" id="wjob" class="hidden" style="margin-top:8px" placeholder="اكتب مسماك الوظيفي">
+      <div id="wsjBox"><label class="f">المادة التي تدرّسها</label><input type="text" id="wsj" list="subjL" value="${esc(S.subject)}" placeholder="مثال: التربية الفنية">${subjList()}</div>
       <label class="f">اسم المدرسة</label><input type="text" id="wsc" value="${esc(CFG.school.ar2)}">
-      <label class="f">اسمك</label><input type="text" id="wn" value="${esc(S.name)}"><label class="f">اسم المسؤول المباشر</label><input type="text" id="wsup" value="${esc(S.supervisor || '')}"><label class="f">اسم مدير المدرسة</label><input type="text" id="wp" value="${esc(S.principal)}">
+      <div class="row"><div style="flex:1"><label class="f">اللقب</label><select id="wf"><option value="">الأستاذ</option><option value="1" ${S.fem ? 'selected' : ''}>الأستاذة</option></select></div><div style="flex:2"><label class="f">اسمك</label><input type="text" id="wn" value="${esc(S.name)}"></div></div><label class="f">اسم المسؤول المباشر</label><input type="text" id="wsup" value="${esc(S.supervisor || '')}"><label class="f">اسم مدير المدرسة</label><input type="text" id="wp" value="${esc(S.principal)}">
       <div class="sw" style="margin-top:14px"><span>⏰ ذكّرني يومياً إذا نسيت التوثيق</span><input type="checkbox" id="wr" checked></div>
       ${HAS_SCAN ? '<div class="sw" style="margin-top:10px"><span>📥 اجمع صور الدوام وذكّرني بها</span><input type="checkbox" id="ws" checked></div>' : ''}
       <button class="btn pri w" id="go" style="margin-top:14px">ابدأ</button>`
       : `<div class="welcome"><div class="e">${TOUR[i][0]}</div><h3>${TOUR[i][1]}</h3><p>${TOUR[i][2]}</p></div>
       <div class="dots">${TOUR.map((_, j) => `<i class="${j === i ? 'on' : ''}"></i>`).join('')}</div>
       <div class="row"><button class="btn pri" id="nx">التالي</button>${replay ? '<button class="btn" id="sk">إغلاق</button>' : ''}</div>`);
-    if (last) { const wj = s.querySelector('#wj'), wjob = s.querySelector('#wjob'); wj.onchange = () => wjob.classList.toggle('hidden', wj.value !== 'other'); }
+    if (last) { const wj = s.querySelector('#wj'), wjob = s.querySelector('#wjob'); const f = () => { wjob.classList.toggle('hidden', wj.value !== 'other'); s.querySelector('#wsjBox').classList.toggle('hidden', wj.value !== 'teacher'); }; wj.onchange = f; f(); }
     if (last) s.querySelector('#go').onclick = () => {
       if ($('#wj').value !== (CFG.profile || 'edtech')) applyProfile($('#wj').value);
       if ($('#wj').value === 'other') CFG.school.job = $('#wjob').value.trim();
       CFG.school.ar2 = $('#wsc').value.trim() || CFG.school.ar2; saveCfg();
+      S.fem = !!$('#wf').value; if ($('#wj').value === 'teacher') S.subject = cleanSubject($('#wsj').value);
       S.name = $('#wn').value.trim(); S.supervisor = $('#wsup').value.trim(); S.principal = $('#wp').value.trim(); S.onboarded = true;
       if (!replay) { S.remind.on = $('#wr').checked; if (NATIVE && S.remind.on) { const [h, m] = S.remind.t.split(':').map(Number); NATIVE.setReminder(true, h, m); } }
       const ws = $('#ws'); if (ws && !replay) { S.scan.on = ws.checked; syncScanPrefs(); }
@@ -1366,7 +1472,7 @@ async function design(id) {
   if (!e.photos.length) { V().innerHTML = `<div class="empty"><div class="e">🖼️</div><p>أضف صوراً لهذا النشاط أولاً، ثم صمّم عليها.</p><a class="btn pri" href="#/edit/${e.id}">✏️ إضافة صور</a></div>`; return; }
   V().innerHTML = '<div class="empty"><div class="e">🎨</div><p>جارٍ تجهيز التصاميم…</p></div>';
   const here = location.hash; let Y, sel = e.photos.slice();
-  const data = async () => ({ title: e.title, date: e.date, place: e.place || CFG.school.ar2, school: CFG.school.ar2, team: (CFG.profile || 'edtech') === 'edtech' ? '' : `تنفيذ: ${S.name || CFG.school.job}`, logo: await asset('emblem.jpg'), photos: await Promise.all(sel.map(photo)) });
+  const data = async () => ({ title: e.title, date: e.date, place: e.place || CFG.school.ar2, school: CFG.school.ar2, team: (CFG.profile || 'edtech') === 'edtech' ? '' : `تنفيذ: ${S.name || jobTitle()}`, logo: await asset('emblem.jpg'), photos: await Promise.all(sel.map(photo)) });
   try { Y = await studio(); await Y.load(await data()); }
   catch (err) { V().innerHTML = `<div class="alert">${esc(err.message || err)}</div>`; return; }
   if (location.hash !== here) return;
